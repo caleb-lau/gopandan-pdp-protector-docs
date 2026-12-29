@@ -1,0 +1,18 @@
+# PDP Protector: Documentation
+
+PDP Protector (the "PDP platform") keeps individuals' personal data in one secure vault. Other systems hold **tokens** instead of the data, and personal data is revealed only when a specific task needs it.
+
+**Status:** Draft for review. These documents describe the concept and its use cases. The software specification (architecture, APIs, data schemas, technology choices) is deliberately not started; it follows once these are agreed.
+
+## Documents
+
+| Document | Contents |
+| --- | --- |
+| [1. Overview](docs/01-overview.md) | Problem, core idea, participants, principles, scope |
+| [2. Token model](docs/02-token-model.md) | Token types, how a token moves between platforms, lookup rules |
+| [3. Use cases](docs/03-use-cases.md) | Step-by-step scenarios |
+| [4. Assumptions and open questions](docs/04-open-questions.md) | Gaps filled in while drafting, and decisions needed |
+
+## How to review
+
+Anything not in the original brief is marked with an assumption number, such as **(A1)**, or labelled as a derived use case. Assumptions are listed in [document 4](docs/04-open-questions.md), so each can be confirmed or corrected by number.
