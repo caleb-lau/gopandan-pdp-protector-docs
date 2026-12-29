@@ -2,7 +2,9 @@
 
 ## Problem
 
-A single online purchase can copy a customer's name, address, phone number and email into the systems of the shop, the delivery company, the messaging provider and the support desk. Each copy can be breached, misused or forgotten, and the customer has little control over any of them.
+Every organisation a person deals with keeps its own copy of their personal data: their bank, hospital, gym, and the shops they buy from. Many pass it on to others. One online purchase can copy a name, address and phone number to the shop, the delivery company and the messaging provider. One hospital visit can copy them to a laboratory, a pharmacy and an insurer.
+
+Each copy can be breached, misused or forgotten, and the person has little control over any of them.
 
 ## Core idea
 
@@ -10,21 +12,34 @@ Personal data is stored once, in the PDP platform's vault. Every other platform 
 
 When a platform needs something done that involves personal data, one of three things happens:
 
-1. **Pass on.** The platform hands a token to another platform that will do the work. *The shop asks a delivery company to deliver, without seeing the address.*
-2. **Act on behalf.** The PDP platform does the work itself. *The shop asks for an email to be sent, without seeing the email address.*
-3. **Look up.** The data is revealed, only because the task cannot be done without it. *The delivery company looks up the address of a parcel it is delivering.*
+1. **Pass on.** The platform hands a token to another platform that will do the work. *A shop asks a delivery company to deliver, without seeing the address.*
+2. **Act on behalf.** The PDP platform does the work itself. *A hospital asks for an appointment reminder to be sent, without holding the phone number.*
+3. **Look up.** The data is revealed, only because the task cannot be done without it. *A delivery company looks up the address of a parcel it is delivering.*
 
 Looking up is the last resort. Data that is looked up is used and discarded, not stored.
+
+## Where it applies
+
+The platform is not tied to one industry. The same three patterns apply wherever personal information is used:
+
+| Sector | Pass on | Act on behalf | Look up |
+| --- | --- | --- | --- |
+| **Banking** | Refer a customer to an insurer or card courier | Send a payment alert | Check identity details when opening an account |
+| **Healthcare** | Refer a patient to a laboratory or specialist | Send an appointment reminder | Confirm a patient's identity before treatment |
+| **Membership** | Refer a member to a partner club | Send a renewal notice | Show a member's name at the front desk |
+| **E-commerce** | Hand a parcel to a delivery company | Send an order confirmation | Show the address to a courier |
+
+Sectors differ in how sensitive their data is and in what the law requires them to keep. Banking and healthcare are the most demanding (see [Q14 and Q15](04-open-questions.md#sectors-and-regulation)).
 
 ## Participants
 
 | Participant | Role | Example |
 | --- | --- | --- |
-| **Customer** | The individual whose personal data is protected | A shopper |
+| **Customer** | The individual whose personal data is protected. Used throughout for any such person, whatever the sector calls them | Bank customer, patient, member, shopper |
 | **PDP platform** | Holds the vault, issues tokens, decides on lookups, contacts and verifies customers | This project |
-| **Connected platform** | Any system that holds tokens in place of personal data | E-commerce site, delivery platform |
-| **Portal** | A connected platform's web interface, made up of a backend and a page running in a browser | A shop's account page |
-| **Platform staff** | People working for a connected platform | Support agent, courier |
+| **Connected platform** | Any system that holds tokens in place of personal data | Bank, hospital, membership system, e-commerce site, delivery platform |
+| **Portal** | A connected platform's web interface, made up of a backend and a page running in a browser | Online banking, patient portal, shop account page |
+| **Platform staff** | People working for a connected platform | Bank teller, nurse, front-desk staff, support agent, courier |
 
 ## Principles
 
@@ -44,11 +59,13 @@ Looking up is the last resort. Data that is looked up is used and discarded, not
 
 Working definition **(A2)**: anything that identifies, locates or contacts an individual, such as name, postal address, phone number, email address, date of birth and government ID numbers.
 
-Order contents, prices and delivery status stay with the connected platform. They can still identify someone if they contain personal details, for example a gift message or a delivery note, so free-text fields need particular care (see [Q3](04-open-questions.md#data-and-scope)).
+Each platform keeps its own business records, such as bank transactions, medical records, membership history or orders, linked to a token rather than to a name **(A11)**. The PDP platform does not hold them.
+
+Removing the name does not make such records harmless. A rare diagnosis, a pattern of transactions or a free-text note can still identify someone, so these records remain sensitive and still need protecting (see [Q3](04-open-questions.md#data-and-scope) and [Q15](04-open-questions.md#sectors-and-regulation)).
 
 ## Scope
 
-**Covered now:** the concept, token behaviour, and use cases centred on e-commerce, delivery, customer communication and support.
+**Covered now:** the concept, token behaviour, and use cases common to all sectors, and specific scenarios from e-commerce, banking, healthcare and membership.
 
 **Left for the software specification:** architecture, APIs, data schemas, cryptography, technology choices, performance targets and deployment.
 

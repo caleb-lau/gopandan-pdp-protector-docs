@@ -39,9 +39,9 @@ sequenceDiagram
 Holding a token is not enough to see data. The PDP platform allows a lookup only when all of these are true:
 
 1. **Right holder:** the caller is the platform, or browser, the token was issued to.
-2. **Right to look up:** the platform has been granted lookup rights. Many platforms, such as a shop that only passes tokens on, may have none.
-3. **Right fields:** only fields needed for the purpose are returned. A courier gets an address, not a date of birth.
-4. **Right time:** access is still valid, for example because the delivery is still in progress **(A7)**.
+2. **Right to look up:** the platform has been granted lookup rights. A platform that only passes tokens on may have none.
+3. **Right fields:** only fields needed for the purpose are returned. A courier gets an address, not a date of birth. A nurse confirming identity gets a name and date of birth, not an email address.
+4. **Right time:** access is still valid, for example because the delivery, hospital visit or account application is still in progress **(A7)**.
 
 Otherwise the lookup is refused and the refusal is recorded **(A1)**.
 
@@ -55,10 +55,18 @@ This protects against a stolen token and a compromised backend database. It does
 
 ## Who holds what
 
-For a customer ordering from a shop that uses a delivery company:
+**E-commerce:** a customer orders from a shop that uses a delivery company.
 
 | | Shop | Delivery platform | PDP platform |
 | --- | --- | --- | --- |
 | Name, address, phone, email | No | Looked up when needed, not stored | **Stored** |
 | Order contents | Stored | Only parcel details | No |
 | Customer reference | Shop's local token | Delivery platform's local token | Knows both belong to the same customer |
+
+**Healthcare:** a hospital sends a patient's sample to a laboratory.
+
+| | Hospital | Laboratory | PDP platform |
+| --- | --- | --- | --- |
+| Name, date of birth, contact details | Looked up when needed, not stored | Looked up only if needed, not stored | **Stored** |
+| Medical records | Stored | Only the test request and result | No |
+| Patient reference | Hospital's local token | Laboratory's local token | Knows both belong to the same patient |

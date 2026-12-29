@@ -1,8 +1,12 @@
 # 3. Use cases
 
+UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership.
+
+"Customer" means the individual concerned: a bank customer, patient, member or shopper.
+
 | ID | Use case | Source |
 | --- | --- | --- |
-| [UC-1](#uc-1-deliver-an-order) | Deliver an order | Brief |
+| [UC-1](#uc-1-deliver-an-order) | Deliver an order (handing a task to another platform) | Brief |
 | [UC-2](#uc-2-reveal-personal-data-on-a-portal) | Reveal personal data on a portal | Brief |
 | [UC-3](#uc-3-send-a-message-to-a-customer) | Send a message to a customer | Brief |
 | [UC-4](#uc-4-identify-a-customer-who-calls-support) | Identify a customer who calls support | Brief |
@@ -11,14 +15,20 @@
 | [UC-7](#uc-7-customer-changes-their-details) | Customer changes their details | Derived |
 | [UC-8](#uc-8-customer-withdraws-access) | Customer withdraws access | Derived |
 | [UC-9](#uc-9-a-platforms-tokens-are-stolen) | A platform's tokens are stolen | Derived |
+| [UC-10](#uc-10-open-a-bank-account) | Open a bank account | Derived, banking |
+| [UC-11](#uc-11-refer-a-patient-to-another-provider) | Refer a patient to another provider | Derived, healthcare |
+| [UC-12](#uc-12-identify-a-patient-at-a-hospital) | Identify a patient at a hospital | Derived, healthcare |
+| [UC-13](#uc-13-check-in-a-member) | Check in a member | Derived, membership |
 
-*Brief* means the scenario was in the original description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope.
+*Brief* means the scenario was in the project description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope.
 
 ---
 
 ## UC-1: Deliver an order
 
 **Goal:** A parcel reaches the customer without the shop knowing the address, or the delivery platform storing it.
+
+**Also applies to:** a bank sending a card, or a pharmacy sending medicine.
 
 **Before:** The shop holds its local token for the customer. The delivery platform has lookup rights for delivery details.
 
@@ -57,7 +67,7 @@ sequenceDiagram
 
 **Goal:** Someone using a portal sees personal data on screen without the portal's backend receiving it.
 
-**Example:** A customer checks the delivery address on their order in the shop's portal.
+**Example:** A customer checks the delivery address on their order in the shop's portal. The same flow serves a patient portal or online banking.
 
 **Before:** The user is signed in to the portal, and their browser has an identity protected by a secure enclave that the PDP platform recognises.
 
@@ -66,7 +76,7 @@ sequenceDiagram
     participant B as Browser
     participant P as Portal backend
     participant PDP as PDP platform
-    B->>P: Open order page
+    B->>P: Open page
     P->>PDP: Request portal token for this browser
     PDP-->>P: Portal token
     P-->>B: Page with portal token, no personal data
@@ -90,27 +100,27 @@ sequenceDiagram
 
 **Goal:** A platform contacts a customer without knowing their email address or phone number.
 
-**Example:** The shop sends an order confirmation.
+**Examples:** A shop sends an order confirmation, a bank a payment alert, a hospital an appointment reminder, a club a renewal notice.
 
 ```mermaid
 sequenceDiagram
-    participant S as Shop
+    participant S as Connected platform
     participant PDP as PDP platform
     participant C as Customer
-    S->>PDP: Send message (shop's local token, content)
-    PDP->>PDP: Check shop may send this type of message
+    S->>PDP: Send message (platform's local token, content)
+    PDP->>PDP: Check platform may send this type of message
     PDP->>PDP: Find contact details, fill in name
     PDP->>C: Deliver message
     PDP-->>S: Status, no contact details
 ```
 
-**After:** The customer has the message. The shop knows only whether it was sent.
+**After:** The customer has the message. The platform knows only whether it was sent.
 
 **Exceptions**
 - *The customer has opted out of this type of message:* it is not sent **(A8)**.
-- *Delivery fails:* the shop is told it failed, without seeing the address.
+- *Delivery fails:* the platform is told it failed, without seeing the address.
 
-**To resolve:** A customer's direct reply would reveal their address to the shop unless the PDP platform relays it (see [Q9](04-open-questions.md#communication-and-support)).
+**To resolve:** A customer's direct reply would reveal their address to the platform unless the PDP platform relays it (see [Q9](04-open-questions.md#communication-and-support)).
 
 ---
 
@@ -118,15 +128,15 @@ sequenceDiagram
 
 **Goal:** A support agent knows they are speaking to the right customer without asking for, or seeing, personal data.
 
-**Example:** A customer calls the shop about a late order and gives the order number.
+**Example:** A customer calls a shop about a late order and gives the order number. For a bank or hospital, it could be a case or appointment number.
 
 ```mermaid
 sequenceDiagram
     participant C as Customer
     participant A as Support agent
     participant PDP as PDP platform
-    C->>A: Calls, gives order number
-    A->>A: Find order and shop's local token
+    C->>A: Calls, gives reference number
+    A->>A: Find record and platform's local token
     A->>PDP: Verify this customer (local token)
     PDP->>C: Send OTP or identity challenge
     C->>PDP: Respond directly to the PDP platform
@@ -138,7 +148,7 @@ sequenceDiagram
 
 **Exceptions**
 - *Verification fails:* the agent does not discuss the account. Repeated failures are limited and recorded.
-- *The customer has no order number:* the agent has no token to start from (see [Q10](04-open-questions.md#communication-and-support)).
+- *The customer has no reference number:* the agent has no token to start from (see [Q10](04-open-questions.md#communication-and-support)).
 - *The customer has lost access to their phone or email:* the PDP platform needs another way to verify them.
 
 ---
@@ -147,7 +157,7 @@ sequenceDiagram
 
 **Derived.** The other use cases assume the data is already in the vault.
 
-**Goal:** A customer supplies their details without the shop receiving them.
+**Goal:** A customer supplies their details without the connected platform receiving them. The example is a shop checkout; registering as a patient or member works the same way.
 
 **Main flow (A10)**
 1. The customer reaches the address step at the shop's checkout.
@@ -160,7 +170,7 @@ sequenceDiagram
 **After:** The vault holds the details; the shop holds only a token.
 
 **Exceptions**
-- *The customer already uses the PDP platform through another shop:* they verify themselves and reuse their details. The new shop gets its own token and is not told about the other shop.
+- *The customer already uses the PDP platform through another platform:* they verify themselves and reuse their details. The new platform gets its own token and is not told about the other one. This matters most when the other platform is a clinic or a bank.
 - *The shop needs a fact that depends on the address, such as delivery cost:* the PDP platform could return only a derived answer, such as a delivery zone (see [Q4](04-open-questions.md#data-and-scope)).
 
 ---
@@ -209,8 +219,8 @@ sequenceDiagram
 4. Other platforms are unaffected.
 
 **Exceptions**
-- *An order is still in progress:* the customer is warned that it may fail.
-- *The law requires records to be kept, such as invoices:* see [Q2](04-open-questions.md#data-and-scope).
+- *Something is still in progress, such as an order or a course of treatment:* the customer is warned of the consequences.
+- *The law requires the platform to keep identity records, as with bank accounts:* withdrawal may be limited (see [Q14](04-open-questions.md#sectors-and-regulation)).
 
 ---
 
@@ -226,6 +236,91 @@ sequenceDiagram
 3. The refusals are recorded and raise an alert.
 4. The PDP platform disables the affected tokens and issues the shop with replacements.
 
-**After:** Orders were exposed, but no names, addresses or contact details.
+**After:** Orders were exposed, but no names, addresses or contact details. For a bank or hospital, transactions or medical records would be exposed without names, which is still serious (see [Q15](04-open-questions.md#sectors-and-regulation)).
 
 **Exception:** *The attacker controls the shop's live systems, not just a copy of its data:* they can do whatever the shop is permitted to do. Limited rights, unusual-activity detection and rapid suspension reduce the damage. A platform with lookup rights, such as the delivery platform, is a more serious target than one without.
+
+---
+
+## UC-10: Open a bank account
+
+**Derived, banking.** Tests the concept where the law requires identity checks.
+
+**Goal:** A bank meets its duty to know its customer while holding as little personal data as possible.
+
+**Main flow**
+1. The customer applies for an account and is passed to the PDP platform to provide their details and identity documents (UC-5).
+2. The PDP platform gives the bank a local token.
+3. The bank requests the checks it must make, such as identity verification and sanctions screening.
+4. The checks are carried out using data in the vault, and the bank receives the results **(A12)**.
+5. If a result needs human judgement, an authorised bank employee looks up the specific details and records a decision.
+6. The bank opens the account against its local token.
+
+**After:** The bank holds the account, the check results and a token.
+
+**Exceptions**
+- *A regulator or court demands the customer's identity:* the bank must be able to produce it, so lookup rights must last as long as the legal duty.
+- *The law requires the bank to hold the records itself:* this conflicts with P1 (see [Q14](04-open-questions.md#sectors-and-regulation)).
+- *A payment must carry the customer's name to another bank:* this conflicts with P2 when the other bank is not connected (see [Q13](04-open-questions.md#operations-and-governance)).
+
+---
+
+## UC-11: Refer a patient to another provider
+
+**Derived, healthcare.** Uses the same token transfer as UC-1.
+
+**Goal:** A hospital refers a patient to a laboratory or specialist without sending the patient's personal details.
+
+**Main flow**
+1. The hospital requests a transfer token naming the laboratory.
+2. The hospital sends the laboratory the transfer token and the test request.
+3. The laboratory exchanges it for its own local token.
+4. The laboratory performs the test and returns the result with the referral number.
+5. The hospital matches the referral number to its own patient record.
+
+**After:** The laboratory holds a test record and its own token. If it never needed the patient's name, it never looked it up.
+
+**Exceptions**
+- *The specialist will see the patient in person:* they need lookup rights to confirm identity (UC-12).
+- *The provider is not connected to the PDP platform:* see [Q13](04-open-questions.md#operations-and-governance).
+
+**To resolve:** The medical information itself still passes between providers. It carries no name, but is sensitive (see [Q15](04-open-questions.md#sectors-and-regulation)).
+
+---
+
+## UC-12: Identify a patient at a hospital
+
+**Derived, healthcare.** Tests the concept where a delay or mistake could cause harm.
+
+**Goal:** Staff are certain they are treating the right person.
+
+**Main flow**
+1. The patient arrives and verifies themselves through the PDP platform.
+2. The hospital matches the result to its local token and opens the medical record.
+3. Before treatment, a nurse looks up the patient's name and date of birth and confirms them with the patient.
+4. The details are shown, not stored, and the lookup is recorded.
+
+**Exceptions**
+- *The patient is unconscious or cannot verify themselves:* authorised staff use emergency access. It works immediately, and every use is recorded and reviewed afterwards **(A13)**.
+- *The patient is a child or is represented by someone else:* a parent, guardian or carer verifies on their behalf (see [Q16](04-open-questions.md#sectors-and-regulation)).
+- *The PDP platform is unavailable:* treatment cannot wait (see [Q11](04-open-questions.md#operations-and-governance)).
+
+**To resolve:** Wristbands and sample labels usually show a name and date of birth for safety, the same problem as delivery labels in [Q5](04-open-questions.md#delivery).
+
+---
+
+## UC-13: Check in a member
+
+**Derived, membership.** Shows that many everyday tasks need no personal data.
+
+**Goal:** A club confirms that someone is an active member.
+
+**Main flow**
+1. The member presents their membership card or app.
+2. The club finds the membership using its local token.
+3. The system shows whether the membership is active. No personal data is looked up.
+4. If staff must confirm who the person is, they look up only a name or photo.
+
+**Exceptions**
+- *The club needs to know the member is over 18:* the PDP platform answers yes or no, without revealing a date of birth (see [Q4](04-open-questions.md#data-and-scope)).
+- *The member visits a partner club:* the reference is passed on with a transfer token, as in UC-11.
