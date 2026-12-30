@@ -41,6 +41,53 @@ Sectors differ in how sensitive their data is and in what the law requires them 
 | **Portal** | A connected platform's web interface, made up of a backend and a page running in a browser | Online banking, patient portal, shop account page |
 | **Platform staff** | People working for a connected platform | Bank teller, nurse, front-desk staff, support agent, courier |
 
+## Customer accounts and identity verification
+
+Each customer has their own account with the PDP platform and deals with it directly. The account holds their personal data, including identity information, and the PDP platform verifies who they are.
+
+| Level | What is verified | How |
+| --- | --- | --- |
+| **1. Contact** | Email address or phone number | The customer shows they control it |
+| **2. Identity** | The customer is the person on their identity document | Video liveness check, with biometrics compared to the document |
+| **3. Address** | Verified identity, plus address | Address and geolocation checks |
+| **4. Financial** | Credit or debit standing | Authorisation checks |
+
+Connected platforms rely on these checks instead of repeating them. Each decides what it needs:
+
+| Platform | Levels likely needed |
+| --- | --- |
+| E-commerce site | 1 |
+| Bank | 2 and 3, plus 4 for some services |
+
+How the levels work:
+
+- **Collected when needed.** A customer may hold only some levels. When a platform needs one the customer lacks, the PDP platform carries out the extra steps.
+- **Each platform decides how recent a check must be.** It sees when the level was last verified. If that is too long ago for its needs, it asks the PDP platform to verify again.
+- **Results are shared, evidence is not.** A platform learns whether a level was met and when. It does not receive the video, biometrics or documents behind it **(A12)**.
+- **Biometrics have one purpose.** They are kept by the PDP platform so that identity can be verified again periodically, and are used for nothing else. Only the biometric data needed for matching is kept; the original video and document images are deleted after the check.
+- **Biometrics are not forced on anyone.** If a customer does not provide them, the platform is told, and decides whether to proceed.
+
+What levels 3 and 4 check exactly is still to be settled in [Q22](04-open-questions.md#identity-verification).
+
+## Closing an account and retention
+
+When a customer closes their account, their data is kept for a short **retention period** in case they want to reopen it. It is then deleted, including biometrics **(A17)**.
+
+- **Configurable.** The period depends on the customer's location and on the platforms using the data.
+- **The longest period decides deletion.** If several periods apply, the PDP platform keeps the data until the last one ends.
+- **Each platform's own period decides reopening.** Once a platform's period has ended, the account cannot be reopened for that platform, even if the data is still held because of another.
+- **Longer retention is internal.** A platform is not told that data is still held for another platform.
+
+Example, with made-up periods, for a customer whose data is used by platforms in Singapore (30 days) and Malaysia (90 days):
+
+| Days since closing | Reopen for Singapore platform? | Reopen for Malaysia platform? | Data in vault |
+| --- | --- | --- | --- |
+| 0 to 30 | Yes | Yes | Kept |
+| 31 to 90 | No | Yes | Kept |
+| After 90 | No | No | Deleted |
+
+[UC-16](03-use-cases.md#uc-16-close-and-reopen-an-account) shows the flow, and [Q23](04-open-questions.md#account-closure-and-retention) lists what is still open.
+
 ## Principles
 
 | ID | Principle |
@@ -52,12 +99,12 @@ Sectors differ in how sensitive their data is and in what the law requires them 
 | P5 | **Look up, don't store.** Platforms authorised to look up data may use it but not keep it. |
 | P6 | **Reveal at the edge.** When a portal shows personal data, the browser gets it directly from the PDP platform. It never passes through the portal's backend. |
 | P7 | **PDP handles contact.** Emails and other messages to customers are sent by the PDP platform. |
-| P8 | **PDP handles identity checks.** One-time passwords (OTPs) and identity challenges are run by the PDP platform. |
+| P8 | **PDP handles identity checks.** One-time passwords (OTPs), identity challenges and all verification levels are run by the PDP platform. |
 | P9 | **Every lookup is accountable.** Who looked up what, when and why is recorded. **(A1)** |
 
 ## What counts as personal data
 
-Working definition **(A2)**: anything that identifies, locates or contacts an individual, such as name, postal address, phone number, email address, date of birth and government ID numbers.
+Working definition **(A2)**: anything that identifies, locates or contacts an individual, such as name, postal address, phone number, email address, date of birth, government ID numbers, identity documents and biometrics.
 
 Each platform keeps its own business records, such as bank transactions, medical records, membership history or orders, linked to a token rather than to a name **(A11)**. The PDP platform does not hold them.
 
@@ -72,4 +119,4 @@ Removing the name does not make such records harmless. A rare diagnosis, a patte
 ## What this does not solve
 
 - **People can copy what they see.** A courier who sees an address can write it down. The platform can limit and record what is revealed, but preventing copying also needs contracts and audits.
-- **Risk is concentrated.** One vault means fewer copies, but a breach or outage there affects every connected platform. Its security and availability must be exceptional.
+- **Risk is concentrated.** One vault means fewer copies, but a breach or outage there affects every connected platform. Its security and availability must be exceptional, all the more because it holds identity documents and biometrics, and a face cannot be changed like a password.

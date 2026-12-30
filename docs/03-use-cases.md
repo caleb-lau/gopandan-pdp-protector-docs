@@ -1,6 +1,6 @@
 # 3. Use cases
 
-UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership.
+UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-16 again apply to any sector.
 
 "Customer" means the individual concerned: a bank customer, patient, member or shopper.
 
@@ -19,8 +19,11 @@ UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10
 | [UC-11](#uc-11-refer-a-patient-to-another-provider) | Refer a patient to another provider | Derived, healthcare |
 | [UC-12](#uc-12-identify-a-patient-at-a-hospital) | Identify a patient at a hospital | Derived, healthcare |
 | [UC-13](#uc-13-check-in-a-member) | Check in a member | Derived, membership |
+| [UC-14](#uc-14-meet-a-platforms-verification-requirement) | Meet a platform's verification requirement | Review feedback |
+| [UC-15](#uc-15-send-a-broadcast-to-a-customer-segment) | Send a broadcast to a customer segment | Review feedback |
+| [UC-16](#uc-16-close-and-reopen-an-account) | Close and reopen an account | Review feedback |
 
-*Brief* means the scenario was in the project description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope.
+*Brief* means the scenario was in the project description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope. *Review feedback* means it came from answers to the open questions.
 
 ---
 
@@ -109,10 +112,12 @@ sequenceDiagram
     participant C as Customer
     S->>PDP: Send message (platform's local token, content)
     PDP->>PDP: Check platform may send this type of message
-    PDP->>PDP: Find contact details, fill in name
+    PDP->>PDP: Find contact details, fill in placeholders
     PDP->>C: Deliver message
     PDP-->>S: Status, no contact details
 ```
+
+**Personal details in the text:** The platform writes placeholders, such as "Dear $given_name". The PDP platform fills them in just before sending, so the platform never handles the real values.
 
 **After:** The customer has the message. The platform knows only whether it was sent.
 
@@ -139,12 +144,13 @@ sequenceDiagram
     A->>A: Find record and platform's local token
     A->>PDP: Verify this customer (local token)
     PDP->>C: Send OTP or identity challenge
-    C->>PDP: Respond directly to the PDP platform
+    C->>PDP: Complete OTP or identity challenge
+    PDP->>PDP: Verify customer's identity
     PDP-->>A: Verified or not verified
     A->>C: Continue with the request
 ```
 
-**After:** The agent has a yes-or-no result. The OTP, challenge answers and contact details stay with the PDP platform. The customer responds directly to the PDP platform, not through the agent **(A9)**.
+**After:** The agent has a yes-or-no result. The OTP, challenge answers and contact details stay with the PDP platform. The customer's identity is verified by the PDP platform **(A9)**.
 
 **Exceptions**
 - *Verification fails:* the agent does not discuss the account. Repeated failures are limited and recorded.
@@ -162,7 +168,7 @@ sequenceDiagram
 **Main flow (A10)**
 1. The customer reaches the address step at the shop's checkout.
 2. The shop hands this step to the PDP platform.
-3. The customer enters their details, or confirms those already held, directly with the PDP platform.
+3. The customer signs in to their PDP account, or creates one and verifies their email or phone (level 1). They then enter their details, or confirm those already held.
 4. The PDP platform shows which platforms will use the data and why, and the customer agrees.
 5. The PDP platform gives the shop a local token.
 6. The shop completes the order using the token.
@@ -251,8 +257,8 @@ sequenceDiagram
 **Main flow**
 1. The customer applies for an account and is passed to the PDP platform to provide their details and identity documents (UC-5).
 2. The PDP platform gives the bank a local token.
-3. The bank requests the checks it must make, such as identity verification and sanctions screening.
-4. The checks are carried out using data in the vault, and the bank receives the results **(A12)**.
+3. The bank asks when the customer last met levels 2 and 3, plus level 4 if the service needs it.
+4. If a level is missing or too old for the bank's rules, the customer completes it with the PDP platform (UC-14). The bank receives only the results **(A12)**. Other duties, such as sanctions screening, are not covered by the levels and need a separate arrangement.
 5. If a result needs human judgement, an authorised bank employee looks up the specific details and records a decision.
 6. The bank opens the account against its local token.
 
@@ -324,3 +330,89 @@ sequenceDiagram
 **Exceptions**
 - *The club needs to know the member is over 18:* the PDP platform answers yes or no, without revealing a date of birth (see [Q4](04-open-questions.md#data-and-scope)).
 - *The member visits a partner club:* the reference is passed on with a transfer token, as in UC-11.
+
+---
+
+## UC-14: Meet a platform's verification requirement
+
+**Goal:** A customer proves who they are once, to the PDP platform, and any platform they deal with can rely on it for as long as it is recent enough.
+
+**Example:** A customer with only level 1 applies for a bank account. The bank needs levels 2 and 3, verified within a period it has set.
+
+```mermaid
+sequenceDiagram
+    participant B as Bank
+    participant PDP as PDP platform
+    participant C as Customer
+    B->>PDP: When were levels 2 and 3 last verified? (bank's local token)
+    PDP-->>B: Date for each level, or never
+    B->>B: Compare with own requirement
+    Note over B,C: If missing or too old
+    B->>PDP: Request collection of levels 2 and 3
+    PDP->>C: Ask customer to verify
+    C->>PDP: Sign in, provide identity document and live video
+    PDP->>PDP: Check liveness and match to document
+    C->>PDP: Complete address checks
+    PDP->>PDP: Record levels and date
+    PDP-->>B: Levels 2 and 3 met, with date, no evidence shared
+```
+
+**After:** The levels and their dates are recorded on the customer's account. The next platform can rely on the same result if it is recent enough for that platform. The biometric data needed for matching is kept for later verification; the original video and document images are deleted.
+
+**Variation: verifying again.** Platforms can have different limits. A result from eight months ago may satisfy one that accepts a year, but not one that requires six months. Only the second asks for a new collection.
+
+**Exceptions**
+- *A check fails or is unclear:* the level is not granted, and the customer can retry or ask for a manual review.
+- *The customer cannot or will not use biometrics:* the PDP platform tells the bank that biometrics were not provided, but not why **(A19)**. The bank decides whether it can proceed.
+- *The customer does not complete a repeat check:* the earlier result and date stand, and the platform decides whether to continue.
+
+---
+
+## UC-15: Send a broadcast to a customer segment
+
+**Goal:** A platform reaches a chosen group of its customers with marketing or tailored advertising, without learning who is in the group.
+
+**Example:** A shop promotes a new store to its customers who live nearby.
+
+**Main flow**
+1. The shop describes the group it wants to reach and supplies the message, using placeholders for personal details.
+2. The PDP platform finds matching customers among those who already have a token with the shop **(A14)**.
+3. Customers who have not agreed to marketing are removed **(A15)**.
+4. The PDP platform sends the message to the rest.
+5. The shop receives totals only, such as the number sent.
+
+**After:** Customers have the message. The shop does not know which customers matched.
+
+**Exceptions**
+- *The group is very small:* the request is refused, since a small total could reveal something about an individual **(A16)**.
+- *The group is based on sensitive facts, such as health:* see [Q4](04-open-questions.md#data-and-scope).
+
+**To resolve:** A customer who clicks a link or replies may reveal to the shop that they were in the group.
+
+---
+
+## UC-16: Close and reopen an account
+
+**Goal:** A customer can close their PDP account and have their data deleted, with a limited time to change their mind.
+
+**Example:** A customer's data is used by one platform in Singapore and one in Malaysia. Malaysia's retention period is the longer of the two in this example.
+
+**Closing**
+1. The customer verifies themselves and asks to close their account.
+2. The PDP platform works out the retention period for each connected platform, based on its settings and the customer's location.
+3. The account becomes inactive. Lookups, transfers and messages are refused for all platforms **(A18)**.
+4. When Singapore's period ends, the Singapore platform's token is permanently disabled.
+5. When Malaysia's period ends, no period remains. The Malaysia platform's token is disabled and all the customer's data is deleted, including biometrics.
+
+**Reopening**
+1. The customer verifies themselves and asks to reopen the account.
+2. The PDP platform reopens it only for platforms whose period has not ended.
+3. Those platforms' existing tokens work again.
+
+**After:** Either the account is active again for the platforms still within their period, or the data is gone.
+
+**Exceptions**
+- *The customer reopens after Singapore's period but before Malaysia's:* the account is restored for Malaysia only. The Singapore platform is not told that the data still exists.
+- *The customer later returns to the Singapore platform:* they are treated as new there, and the platform receives a new token (UC-5).
+- *All periods have ended:* nothing can be restored. The customer opens a new account and verifies again.
+- *Something is still in progress, such as a delivery:* the customer is warned before closing, as in UC-8.
