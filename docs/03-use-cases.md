@@ -1,6 +1,6 @@
 # 3. Use cases
 
-UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-18 again apply to any sector. UC-19 to UC-22 complete the e-commerce flow, and UC-23 and UC-24 apply to any sector.
+UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-18 again apply to any sector. UC-19 to UC-22 complete the e-commerce flow, and UC-23 to UC-28 apply to any sector.
 
 "Customer" means the individual concerned: a bank customer, patient, member or shopper.
 
@@ -30,14 +30,18 @@ UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10
 | [UC-22](#uc-22-return-a-parcel) | Return a parcel | Review feedback |
 | [UC-23](#uc-23-recover-an-account) | Recover an account | Review feedback |
 | [UC-24](#uc-24-move-existing-customers-to-tokens) | Move existing customers to tokens | Review feedback |
+| [UC-25](#uc-25-a-platform-leaves-or-the-pdp-platform-closes) | A platform leaves, or the PDP platform closes | Role review |
+| [UC-26](#uc-26-respond-to-a-breach) | Respond to a breach | Role review |
+| [UC-27](#uc-27-check-a-suspicious-message) | Check a suspicious message | Role review |
+| [UC-28](#uc-28-get-a-copy-of-personal-data) | Get a copy of personal data | Role review |
 
-*Brief* means the scenario was in the project description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope. *Review feedback* means it came from answers to the open questions.
+*Brief* means the scenario was in the project description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope. *Review feedback* means it came from answers to the open questions. *Role review* means it came from the [review findings](06-review-findings.md).
 
 ---
 
 ## UC-1: Deliver an order
 
-**Goal:** A parcel reaches the customer without the shop knowing the address, or the delivery platform storing it.
+**Goal:** A parcel reaches the customer without the shop knowing the address, or the delivery platform keeping it beyond the day of delivery.
 
 **Also applies to:** a bank sending a card, or a pharmacy sending medicine.
 
@@ -64,6 +68,7 @@ sequenceDiagram
     D-->>S: Delivery charge, no address
     S-->>C: Show charge
     C->>S: Confirm order
+    C->>PDP: Confirm this delivery and address
 ```
 
 **Delivery: label, scan and deliver**
@@ -75,12 +80,13 @@ sequenceDiagram
     participant D as Delivery platform
     participant C as Courier
     S->>PDP: Request label token for Delivery platform
+    PDP->>PDP: Check customer confirmed this delivery
     PDP-->>S: Label token
     S->>S: Print label with QR code only
     S->>D: Hand over parcel
     D->>D: Scan QR code
     D->>PDP: Look up delivery details (label token)
-    PDP-->>D: Address, and contact details if needed
+    PDP-->>D: Name and address, no contact details
     D-->>C: Show details, do not store
     C->>D: Mark as delivered
     D->>PDP: Delivery complete, end label token
@@ -89,7 +95,11 @@ sequenceDiagram
 
 **After:** The shop knows the parcel arrived. The delivery platform keeps its job record and local token, but no address.
 
+**In the pilot, couriers are not connected.** The PDP platform books the courier through its existing system and prints a normal label. The shop still never sees the address in its systems, but it is visible on the parcel. The courier is treated as a [recipient that is not connected](01-overview.md#recipients-that-are-not-connected).
+
 **Notes**
+- The customer confirms the delivery directly with the PDP platform, in the same step as the order. A hacked shop therefore cannot obtain labels for people who ordered nothing **(A39)**.
+- To contact the customer, the courier uses UC-6.
 - The delivery platform uses only the delivery area to work out the charge, and looks up the full address once the order is confirmed **(A24)**.
 - If the shop asks several delivery companies for a price, those not chosen lose access, and their tokens are disabled **(A34)**.
 - The label shows no name or address. Anyone else who scans it learns nothing.
@@ -103,7 +113,8 @@ sequenceDiagram
 - *The QR code is damaged:* a printed parcel number lets the delivery platform find the job and its token.
 - *The parcel crosses a border:* customs may require a name and address on paper (see [recipients that are not connected](01-overview.md#recipients-that-are-not-connected)).
 - *The PDP platform or the courier's connection is unavailable:* the courier uses the day's addresses, loaded in advance and deleted at the end of the day **(A30)**.
-- *The customer wants a different address after ordering:* the charge may change, so the order is not redirected. The customer updates the address, cancels the order if the shop still allows it, and orders again.
+- *The customer spots a mistake before dispatch:* they can correct the address with the PDP platform if the charge stays the same.
+- *The customer wants a different address and the charge would change, or the parcel has left:* the order is not redirected. The customer updates the address, cancels the order if the shop still allows it, and orders again.
 
 ---
 
@@ -134,7 +145,7 @@ sequenceDiagram
 
 **Exceptions**
 - *The token is used in another browser:* refused.
-- *The device has no secure enclave:* the portal shows a QR code, which the customer scans with the PDP app on a phone that has one. The data is shown on the phone **(A23)**.
+- *The device has no secure enclave:* the portal shows a masked version, such as "Home, ending 123", so the customer can still order. To see it in full, it shows a QR code, which the customer scans with the PDP app on a phone that has one. The data is shown on the phone **(A23)**.
 - *Platform staff open the same page:* no personal data is shown. Staff who need to act for the customer use UC-3, UC-4 or UC-6.
 
 ---
@@ -175,6 +186,13 @@ sequenceDiagram
 | Marketing | "20% off this weekend" | Template, only to customers who agreed (UC-15) |
 
 **Replies:** The PDP platform relays them, so the customer's email address and phone number stay hidden.
+
+**Protection against scams**
+- Requests to verify, supply an address or move an account also appear in the PDP app or website, with the company's name and the reason. The message says "open the app" and has no link.
+- A short public list says what the PDP platform will never ask for.
+- Conversations are checked for requests for passwords, codes or personal details. A shop's right to send them can be suspended quickly.
+
+**Safety and legal messages:** A shop can still reach a customer about a product recall or legal claim after access is withdrawn, for as long as contact details are held.
 
 ---
 
@@ -226,6 +244,7 @@ sequenceDiagram
 ```
 
 - **Caller ID only suggests who is calling.** It can be faked, so nothing is returned until the OTP or identity challenge succeeds.
+- **An ID number is never used to verify a caller.**
 - **The customer enters the OTP on their keypad or in the PDP app,** never by telling the agent.
 - **The preferred name is the only personal detail shared.** The customer chooses it, and it is shown for the call but not stored **(A26)**.
 - **The platform's phone system does not keep the caller's number (A27).**
@@ -239,6 +258,8 @@ sequenceDiagram
 **Derived.** The other use cases assume the data is already in the vault.
 
 **Goal:** A customer supplies their details without the connected platform receiving them. The example is a shop; registering as a patient or member works the same way.
+
+This is for customers who want an account. The default for a first purchase is one-time checkout (UC-20).
 
 **Main flow (A10)**
 1. The customer chooses to create their shop account with the PDP platform, much like "Sign in with Google".
@@ -285,7 +306,9 @@ sequenceDiagram
 2. Existing tokens stay valid, so connected platforms change nothing.
 3. The next lookup returns the new address, except for deliveries already ordered.
 
-**Exception:** *An order has already been placed:* it keeps the address confirmed at checkout, because a new address can change the cost. The customer can cancel and order again, as in UC-1.
+The customer is told which orders will still go to the old address.
+
+**Exception:** *An order has already been placed:* unless corrected before dispatch as in UC-1, it keeps the address confirmed at checkout, because a new address can change the cost. The customer can cancel and order again, as in UC-1.
 
 ---
 
@@ -313,13 +336,14 @@ sequenceDiagram
 
 **Derived.** Tests the central promise of the design.
 
-**Goal:** A breach at a connected platform exposes no personal data.
+**Goal:** A breach at a connected platform exposes no names, addresses or contact details. Other records may still identify someone.
 
 **Main flow**
 1. An attacker copies the shop's database, including its local tokens.
 2. The attacker tries to use the tokens. The PDP platform refuses because the caller is not the shop.
 3. The refusals are recorded and raise an alert.
 4. The PDP platform disables the affected tokens and issues the shop with replacements.
+5. The shop and the PDP platform assess whether the breach must be reported (UC-26).
 
 **After:** Orders were exposed, but no names, addresses or contact details. For a bank or hospital, transactions or medical records would be exposed without names, which is still serious (see [Q15](04-open-questions.md#sectors-and-regulation)).
 
@@ -444,7 +468,7 @@ sequenceDiagram
 
 **Exceptions**
 - *A check fails or is unclear:* the level is not granted, and the customer can retry or ask for a manual review.
-- *The customer cannot or will not use biometrics:* the PDP platform tells the bank that biometrics were not provided, but not why **(A19)**. The bank decides whether it can proceed.
+- *The customer cannot or will not use biometrics:* they can choose a manual review instead. The PDP platform tells the bank that biometrics were not provided, but not why **(A19)**. The bank decides whether it can proceed.
 - *The customer does not complete a repeat check:* the earlier result and date stand, and the platform decides whether to continue.
 
 ---
@@ -457,16 +481,16 @@ sequenceDiagram
 
 **Main flow**
 1. The shop describes the group it wants to reach and supplies the message, using placeholders for personal details.
-2. The PDP platform automatically finds matching customers, using facts such as age and preferences, among those who already have a token with the shop **(A14)**.
-3. Customers who have not agreed to marketing are removed **(A15)**.
-4. The PDP platform sends the message to the rest.
+2. The group can be chosen in two ways. The PDP platform automatically finds matching customers by age and preferences, or the shop supplies a list of tokens chosen from its own order records, without giving the PDP platform those records. Both work only for those who already have a token with the shop **(A14)**.
+3. Customers who have not agreed to marketing from this shop on this channel are removed **(A15)**, as are numbers on a Do Not Call register where that applies.
+4. The PDP platform sends the message to the rest, naming the shop and including a way to unsubscribe.
 5. The shop and the PDP operators see totals only, such as the number sent.
 
-**After:** Customers have the message. The shop does not know which customers matched.
+**After:** Customers have the message. The shop does not know which customers matched by age or preference, or who was removed from a list it supplied.
 
 **Exceptions**
 - *The group is very small:* the request is refused, since a small total could reveal something about an individual **(A16)**.
-- *The group is based on anything other than age and marketing preferences, such as health or identity documents:* the request is refused.
+- *The group is based on anything other than age and marketing preferences, such as health or identity documents:* the request is refused. Lists supplied by a shop must not be built on sensitive purchases either.
 
 **To resolve:** A customer who clicks a link or replies may reveal to the shop that they were in the group.
 
@@ -479,16 +503,16 @@ sequenceDiagram
 **Example:** A customer's data is used by one platform in Singapore and one in Malaysia. Malaysia's retention period is the longer of the two in this example.
 
 **Closing**
-1. The customer verifies themselves and asks to close their account.
+1. The customer verifies themselves and asks to close their account. They choose "delete now" or "keep for a while". Biometrics are deleted either way. The steps below apply to "keep for a while".
 2. The PDP platform works out the retention period for each connected platform, based on its settings and the customer's location.
 3. The account becomes inactive. Lookups, transfers and messages are refused for all platforms, except where a platform has a legal duty **(A18)**.
 4. When Singapore's period ends, the Singapore platform's token is permanently disabled, and data used only by that platform is deleted.
-5. When Malaysia's period ends, no period remains. The Malaysia platform's token is disabled and all remaining data is deleted, including biometrics.
+5. When Malaysia's period ends, no period remains. The Malaysia platform's token is disabled and all remaining data is deleted. Records of past lookups are kept for their own period, without the data itself **(A38)**.
 
 **Reopening**
 1. The customer verifies themselves and asks to reopen the account.
 2. The PDP platform reopens it only for platforms whose period has not ended.
-3. Those platforms' existing tokens work again.
+3. Those platforms' existing tokens work again. If a platform needs level 2 or above, the customer repeats the check, because biometrics were deleted.
 
 **After:** Either the account is active again for the platforms still within their period, or the data is gone.
 
@@ -513,6 +537,12 @@ Based on the [research notes](05-research-notes.md#how-do-people-prove-they-can-
 4. The parent acts for the child within set limits, and every action is recorded.
 5. As the child gets older, the child must also agree. The link ends when they become an adult.
 
+**Helping a parent with deliveries**
+1. The parent and helper set this up together, on one phone or in person. If the parent has no account, one is created with their agreement.
+2. The parent confirms with a code sent to their own phone.
+3. The helper can order for the parent to a saved address and follow parcels, and nothing else. No identity check is needed.
+4. The parent can end it at any time, including by phone.
+
 **An adult and their carer**
 1. The adult invites the carer from their own account and chooses what the carer may do.
 2. The carer verifies to level 2 and accepts.
@@ -521,6 +551,7 @@ Based on the [research notes](05-research-notes.md#how-do-people-prove-they-can-
 **Exceptions**
 - *The adult can no longer make decisions:* the representative provides a power of attorney or court order, which a person checks.
 - *There is a dispute, or a risk of harm:* the link is suspended while it is reviewed.
+- *The person is a child:* they are not included in marketing by default. Consent follows the age rules of each country.
 - *The carer's role ends:* the link is removed. Both accounts continue.
 
 ---
@@ -569,25 +600,30 @@ Based on the [research notes](05-research-notes.md#how-do-people-prove-they-can-
 **Exceptions**
 - *The recipient declines or does not reply:* the customer is told only that no address was supplied.
 - *The customer wants to know whether someone has a PDP account:* they cannot find out. The request looks the same either way **(A35)**.
+- *The customer enters the address themselves:* the recipient receives a notice with the parcel or by message, saying what is held and how to have it deleted.
 - *Someone uses this to pester a person:* the recipient can block further requests, and repeated requests are limited.
 
 ---
 
 ## UC-20: Check out without an account
 
-**Goal:** A customer buys something once without creating a PDP account, and the shop still receives no personal data.
+**Goal:** A customer buys something without creating a PDP account, and the shop does not receive their name, address or contact details. The shop still sees the order, and what the device reveals by itself.
+
+This is the default for a first purchase. It should take no more steps than an ordinary guest checkout.
 
 **Main flow**
-1. The customer chooses one-time checkout.
-2. The customer enters their details directly with the PDP platform, and verifies their email or phone (level 1).
+1. At the shop's checkout, the customer enters their details in a form controlled by the PDP platform. No app is needed.
+2. If the order looks risky, the customer verifies their email or phone. Low-risk orders skip this **(A40)**.
 3. The shop receives a token for this order only.
 4. The order is delivered as in UC-1. Messages and support work as in UC-3 and UC-4.
-5. The details are deleted once the delivery is complete and the return period has passed.
+5. After the purchase, the customer is offered an account.
+6. If they decline, the details are deleted once the delivery is complete and the return period has passed. They are told the date.
 
 **Exceptions**
 - *The customer decides to create an account before the details are deleted:* the details move into the new account.
 - *The purchase needs a higher level, such as proof of age:* one-time checkout is not available for it.
-- *The customer returns later:* they are treated as new.
+- *The customer returns later:* they are treated as new. A shop can ask for a fraud signal to spot repeated use of a first-order offer.
+- *A product is recalled after the details are deleted:* the shop cannot reach the customer. Shops selling goods with safety risks can agree a longer period, which the customer is told about.
 
 ---
 
@@ -639,7 +675,7 @@ Based on the [research notes](05-research-notes.md#how-do-people-prove-they-can-
 5. The customer enrols a new device. Old devices are removed.
 
 **Exceptions**
-- *The customer has only level 1:* they recover it through whichever of their email or phone they still control. If they control neither, the account cannot be recovered, because nothing else proves who they are.
+- *The customer has only level 1:* they recover it through whichever of their email or phone they still control, after a waiting period with stored details hidden. Customers are reminded early to add a second contact. If they control neither, the account cannot be recovered, because nothing else proves who they are.
 - *The customer never provided biometrics:* a person reviews their identity document.
 - *The real owner objects:* the recovery stops and the account is checked.
 
@@ -655,10 +691,84 @@ Based on the [research notes](05-research-notes.md#how-do-people-prove-they-can-
 3. Existing customers are invited to move when they next sign in or order.
 4. For each customer who agrees, the PDP platform verifies their contact details and gives the shop a token.
 5. The shop deletes the personal data it held for that customer, including in backups as they expire.
-6. By an agreed date, the shop deletes the data of customers who did not move, unless the law requires it to be kept.
+6. The shop decides what to do with older records of customers who did not move. Deleting them is recommended, but not a condition of joining.
 
-**After:** The shop holds only tokens. Until then it is only partly protected, and must not claim otherwise.
+**After:** The shop holds only tokens for customers who moved. While it keeps other records it is only partly protected, and must not claim otherwise.
 
 **Exceptions**
 - *The held data is out of date:* the customer's own entry in the PDP platform is used.
 - *The customer declines:* they use one-time checkout (UC-20) in future.
+
+---
+
+## UC-25: A platform leaves, or the PDP platform closes
+
+**Goal:** A shop can leave without losing its customers, and customers do not lose control of their data.
+
+**A shop leaves**
+1. The shop gives notice. Its service continues during an agreed notice period.
+2. The PDP platform asks each customer whether to pass their details to the shop, or to another provider the shop has chosen.
+3. Details are released only for customers who agree.
+4. Orders and returns in progress are completed.
+5. The shop's tokens are disabled, and retention applies as in UC-8.
+
+**The PDP platform closes**
+1. Shops and customers are told well in advance.
+2. Customers can download their data (UC-28) or agree to pass it to shops they choose.
+3. An independent party holds what is needed to finish this if the PDP platform cannot.
+4. All remaining data is deleted, and the deletion is confirmed independently.
+
+**Exceptions**
+- *A shop is suspended:* it is told why and can appeal. Notice is given first, unless customers are being harmed. Orders already placed are completed where it is safe.
+- *A customer does not answer:* their details are not released.
+
+---
+
+## UC-26: Respond to a breach
+
+**Goal:** The right people are told in time, even though a shop cannot identify its own customers.
+
+**Main flow**
+1. The shop or the PDP platform detects a possible breach and tells the other without delay.
+2. Each assesses its own part. The time of detection, assessment and every decision is recorded.
+3. The PDP platform works out which customers are affected, from the tokens and lookup records, and gives the shop the numbers and countries.
+4. Whoever is legally responsible notifies the regulator. The process is planned to the strictest deadline that applies, such as Malaysia's 72 hours.
+5. The PDP platform contacts affected customers for the shop, in the shop's name, without revealing their details to it.
+6. Affected tokens are replaced, and access is suspended where needed.
+
+**Exceptions**
+- *The breach is at the PDP platform:* it notifies regulators, customers and all connected platforms itself.
+- *Only orders and tokens were exposed:* it is still assessed, because orders can identify someone.
+
+---
+
+## UC-27: Check a suspicious message
+
+**Goal:** A customer can tell whether a message or call is genuine.
+
+**Main flow**
+1. The customer receives a message or call that claims to be from the PDP platform or a shop.
+2. They open the PDP app or website themselves, without using anything in the message.
+3. If the request is genuine, it is shown there with the company's name and the reason.
+4. If it is not there, the customer reports it.
+5. The PDP platform checks the report and warns other customers if needed.
+
+**Exceptions**
+- *The customer has no account or app:* they call a published phone number, or check on the website with the reference in the message.
+- *The customer already gave away a code:* they can lock their account at once, by app or phone.
+
+---
+
+## UC-28: Get a copy of personal data
+
+**Goal:** A customer sees everything held about them and how it was used.
+
+**Main flow**
+1. The customer verifies themselves.
+2. They see their data, their consents, and which platforms looked up what in at least the past year.
+3. They can correct mistakes, or download a copy.
+4. They can choose to be alerted when their data is looked up.
+
+**Exceptions**
+- *The customer wants records held by a shop, such as orders:* the PDP platform points them to the shop.
+- *A law prevents something from being shown:* the customer is told that something is withheld, where that is allowed.

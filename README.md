@@ -14,7 +14,8 @@ It is meant for any platform that uses personal information, including banks, ho
 | [2. Token model](docs/02-token-model.md) | Token types, how a token moves between platforms, lookup rules |
 | [3. Use cases](docs/03-use-cases.md) | Step-by-step scenarios, common to all sectors and sector-specific |
 | [4. Assumptions and open questions](docs/04-open-questions.md) | Gaps filled in while drafting, and decisions needed |
-| [5. Research notes](docs/05-research-notes.md) | Breaches by sector, sign-in methods, and acting for someone else |
+| [5. Research notes](docs/05-research-notes.md) | Breaches by sector, sign-in methods, acting for someone else, and rules in Singapore and Malaysia |
+| [6. Review findings](docs/06-review-findings.md) | Outcome of the CISO, entrepreneur, customer and regulator reviews, and what was done |
 
 ## How to review
 

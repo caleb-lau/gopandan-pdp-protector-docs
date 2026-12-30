@@ -1,6 +1,6 @@
 # 5. Research notes
 
-Background for three of the [open questions](04-open-questions.md). Checked on 30 December 2026. Each section separates what the sources say from what is recommended here.
+Background for several of the [open questions](04-open-questions.md). Checked on 30 December 2026. Each section separates what the sources say from what is recommended here.
 
 ## Which sectors are most affected by breaches? (Q17)
 
@@ -90,3 +90,48 @@ US children's privacy guidance also lists ways to confirm a parent's consent, in
 7. **Plan for conflict,** such as separated parents, disputes or abuse. Allow a link to be suspended quickly.
 
 A "family unit" can then be a convenient way to view several links, but should not give everyone in it access to each other's data. Age limits and accepted documents differ by country and need legal advice.
+
+## What do Singapore and Malaysia require? (Q2, Q23, Q25)
+
+This is a first look to guide the design, not legal advice. The last column shows how far each point was checked.
+
+| Topic | Singapore | Malaysia | Checked against |
+| --- | --- | --- | --- |
+| How long data may be kept | No fixed period found; understood to be only as long as needed for the purpose or by law | No longer than needed; no fixed period ([regulator](https://www.pdp.gov.my/prinsip-perlindungan-data-peribadi/)) | Malaysia: regulator. Singapore: the Act could not be opened, so confirm |
+| Telling the regulator about a breach | Within 3 calendar days of deciding it must be reported ([PDPC](https://www.pdpc.gov.sg/Report-Data-Breach/Before-You-Report-A-Data-Breach-3/Info)) | Within 72 hours. The circular says from the breach; the [reporting form](https://www.pdp.gov.my/wp-content/uploads/2025/03/PDPC_DBN_Form_BI_07032025.pdf) says after becoming aware ([circular, in Malay](https://www.pdp.gov.my/wp-content/uploads/2025/02/Pekeliling-DBN.pdf)) | Malaysia: circular. Singapore: search summary |
+| What counts as large scale | 500 people or more | More than 1,000 people | As above |
+| Telling the people affected | If significant harm is likely | If significant harm is likely, within 7 days of telling the regulator | As above |
+| Customer's name on a sales document | Not listed for a simplified invoice (up to S$1,000). A receipt is enough if the customer is not GST-registered ([IRAS](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers)) | Not needed when sales are combined into a monthly e-invoice. Needed for a single sale above RM10,000, or if the customer asks ([vendor guide](https://envoice.my/en/learn/consolidated-e-invoice-b2c-malaysia)) | Singapore: tax authority, by summary. Malaysia: vendor guide only |
+| How long GST or tax records are kept | At least 5 years ([IRAS](https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/keeping-records)) | Not confirmed | Singapore: tax authority, by summary |
+| Must data stay in the country? | No such rule found; data sent abroad, including to cloud providers, needs comparable protection ([regulator](https://www.pdpc.gov.sg/assets/34058be5-ae13-4c40-89e6-1c945d19f65c)) | No such rule found; transfers abroad have conditions ([law firm](https://www.mayerbrown.com/en/insights/publications/2025/07/from-legislative-reform-to-practical-guidance-key-amendments-to-malaysias-pdpa-and-the-launch-of-cross-border-transfer-guidelines)) | Secondary sources |
+
+**What this means for the design**
+
+- **Configurable retention fits both countries, but the period still needs a reason.** Neither appears to give a number to copy. Keeping data for a short time so that a customer can return is a purpose that should be written down and shown to the customer.
+- **Most online sales do not need the customer's name on the sales document.** This supports UC-21.
+- **Tax records are kept for years, but they need not contain personal data.** The shop keeps the version with placeholders.
+- **Breach alerts must work to the shortest deadline.** It is unclear whether Malaysia's 72 hours start at the breach or when it is discovered, so plan for the earlier.
+
+**Recommendation:** launch in Singapore first, and design for Malaysia from the start. A receipt is enough for most Singapore consumer sales, while Malaysia adds e-invoicing and a second set of rules. Starting with one country also avoids transfers abroad, but only if hosting, support staff and suppliers are all in that country.
+
+**Suggested starting settings** (to be confirmed by a lawyer)
+
+| Setting | Singapore | Malaysia |
+| --- | --- | --- |
+| Retention after closing an account, if the customer chooses to keep it | 30 days | 30 days |
+| One-time checkout details | Until the return period ends | Until the return period ends |
+| Hosting | In Singapore | In Malaysia, or Singapore if transfer conditions are met |
+
+## What else could a shop use instead? (R26)
+
+From the entrepreneur's review. Sources were cited by that reviewer and not checked separately. The last column is judgement.
+
+| Alternative | What it does | What the PDP platform adds |
+| --- | --- | --- |
+| [Apple private email](https://support.apple.com/en-ng/105078) | Gives each app a different relay email address | Delivery, phone and support as well as email, on any device |
+| [Myinfo, Singapore](https://docs.developer.singpass.gov.sg/docs/products/singpass-myinfo/faq) | Gives businesses government-verified data, with consent | The business does not receive the data. Myinfo could also be a source for levels 2 and 3, instead of building identity checks |
+| Marketplaces, such as [Lazada](https://www.bigseller.pro/blog/articleDetails/4218/lazada-privacy-update-2026.htm) | Hide buyer details from sellers on their own platform | The same for independent shops |
+| Privacy vault providers, such as [Skyflow](https://siliconangle.com/2024/03/28/cloud-data-privacy-solutions-provider-skyflow-raises-30m-enhance-data-privacy-vaults/) | Give large companies a vault to use themselves | Delivery, messages and support without revealing data |
+| Collecting less and deleting sooner | Costs little | Protection for data that is still needed |
+
+The vault itself is not unique. The part that is harder to copy is getting deliveries, messages and support done without revealing the data.

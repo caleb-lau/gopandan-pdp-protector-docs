@@ -20,9 +20,9 @@ These fill gaps in the project brief. Each needs confirming or correcting.
 | A12 | The PDP platform performs identity verification (**confirmed**). Platforms receive only the result and its date, not the evidence (to be confirmed). |
 | A13 | Emergency access exists for situations such as urgent medical care, with every use recorded and reviewed. |
 | A14 | A platform can broadcast only to its own customers, not to everyone in the vault. |
-| A15 | Marketing goes only to customers who have agreed to it. |
+| A15 | **Amended.** Marketing goes only to customers who agreed to it, for that platform and that channel. |
 | A16 | Broadcasts to very small groups are refused, and platforms see only totals. |
-| A17 | After closure, biometrics are kept until the retention period ends, like the rest of the data, rather than being deleted immediately. |
+| A17 | **Changed after review.** Biometrics are deleted when the account is closed, unless a law requires them. |
 | A18 | A closed account is inactive during retention: no lookups, transfers or messages. The exception is a lookup a platform needs for a legal duty, such as a regulator's request to a bank. |
 | A19 | A platform is told that biometrics were not provided, but not the reason, which could reveal a disability or belief. |
 | A20 | Edge locations do not hold personal data outside the country it must stay in. |
@@ -37,11 +37,15 @@ These fill gaps in the project brief. Each needs confirming or correcting.
 | A29 | Platforms join in three access tiers: Basic, Standard and High. The PDP platform approves them. |
 | A30 | Temporary local copies are allowed only for a courier's deliveries that day, or where an outage could harm someone. For the second, they cover only people in the platform's care or expected soon. They are encrypted, recorded and deleted when no longer needed. |
 | A31 | A delivery uses the address confirmed at checkout, even if the customer later changes the address in their account. |
-| A32 | For customers verified to level 2 or above, adding a device without an enrolled one needs biometrics, not only an OTP. |
+| A32 | For customers verified to level 2 or above, adding a device without an enrolled one needs biometrics or a manual review, not only an OTP. |
 | A33 | Messages opened in the PDP app are kept until read or expired, then discarded. |
 | A34 | Delivery companies that quoted a price but were not chosen have their tokens disabled. |
 | A35 | A customer or platform can never find out whether a person has a PDP account by entering their contact details. |
-| A36 | A fraud signal tells a shop only that an order looks risky, not why. |
+| A36 | **Amended.** A fraud signal gives a general reason, but no personal data. |
+| A37 | Trained reviewers may see documents for a manual check, one case at a time, separately from the staff who run the systems. |
+| A38 | Records of lookups are kept for their own period after data is deleted. They do not contain the data. |
+| A39 | A label token is issued only after the customer confirms the delivery with the PDP platform, and has a maximum lifetime. The full address needs that token. |
+| A40 | Low-risk one-time orders do not need an email or phone check. |
 
 ## Open questions
 
@@ -50,19 +54,19 @@ Answered questions stay here as a record of the decision.
 ### Data and scope
 
 - **Q1. Who is the PDP platform's customer relationship with?** *Answered.* Individuals have their own account with the PDP platform. It stores their personal and identity information and performs identity verification at several levels (see [Overview](01-overview.md#customer-accounts-and-identity-verification)).
-- **Q2. Which laws apply?** *Answered.* The goal is to guard against leaks of personal data, not to implement a particular law. Compliance with personal data protection rules is expected to follow largely from that, but has not been checked. Duties on connected platforms are covered in Q14, and biometrics in Q19.
+- **Q2. Which laws apply?** *Answered.* The goal is to guard against leaks of personal data, not to implement a particular law. Preventing leaks does not by itself bring compliance. Consent, notice, access, retention, transfers and marketing each have their own rules, and need a lawyer in each country. A first look at Singapore and Malaysia is in the [research notes](05-research-notes.md#what-do-singapore-and-malaysia-require-q2-q23-q25).
 - **Q3. How is personal data in free text handled?** *Answered.* Text written by a platform uses placeholders, such as "Dear $given_name", which the PDP platform fills in. Messages passing through the PDP platform are processed and then discarded, so personal details typed in them are not kept (see [Overview](01-overview.md#what-happens-to-messages)). Notes a platform collects itself remain its responsibility.
-- **Q4. Can platforms receive derived facts?** *Answered.* Yes, permitted facts can be provided so that a platform can limit which services it offers, such as "over 18" (see [Token model](02-token-model.md#facts-instead-of-data)). Segmentation for marketing happens inside the PDP platform, using age and marketing preferences only (UC-15). Biometrics, identity documents and health-related facts are never used. Platforms' own records, such as purchase history, are not used in the first release. Adverts are sent only as messages by the PDP platform, never through outside advertising networks, because that would mean sharing data.
+- **Q4. Can platforms receive derived facts?** *Answered.* Yes, permitted facts can be provided so that a platform can limit which services it offers, such as "over 18" (see [Token model](02-token-model.md#facts-instead-of-data)). Segmentation for marketing happens inside the PDP platform, using age and marketing preferences only (UC-15). Biometrics, identity documents and health-related facts are never used. A shop can also choose customers from its own orders and supply their tokens, without giving the PDP platform the orders. Adverts are sent only as messages by the PDP platform, never through outside advertising networks, because that would mean sharing data.
 
 ### Delivery
 
-- **Q5. How do labels, routing and sorting work without storing the address?** *Answered.* The customer confirms the address on their own device. The delivery platform works out the charge from the token. The shipping label shows only a QR code holding a token, which the delivery platform scans to look up the details without storing them. An address change after ordering does not redirect the parcel, because it can change the cost. The customer cancels and orders again (UC-1).
+- **Q5. How do labels, routing and sorting work without storing the address?** *Answered.* The customer confirms the address on their own device. The delivery platform works out the charge from the token. The shipping label shows only a QR code holding a token, which the delivery platform scans to look up the details without storing them. An address can be corrected before dispatch if the charge stays the same. Otherwise the customer cancels and orders again (UC-1). The pilot uses normal courier labels, with QR labels once a courier joins.
 
 ### Portal and browser
 
 - **Q6. Who may reveal data on a portal?** *Answered.* Only customers, viewing their own data on their own device. The data never passes through the platform's backend.
-- **Q7. What happens when a device has no usable secure enclave?** *Answered.* The customer is asked to use a device that has one. A QR code opens the PDP app on their phone. Customers without a suitable phone can use another device with a secure enclave, such as a recent laptop or tablet. A new device is approved from an enrolled one or by OTP or 2FA; a first device needs 2FA, OTP or biometrics (see [Token model](02-token-model.md#adding-a-device)).
-- **Q8. Should revealed data be isolated from the portal's page?** *Answered.* Yes, where possible. How to do this is for the software specification.
+- **Q7. What happens when a device has no usable secure enclave?** *Answered.* A masked address lets the customer complete a purchase on any device. To see full details, they are asked to use a device that has a secure enclave. A QR code opens the PDP app on their phone. Customers without a suitable phone can use another device with a secure enclave, such as a recent laptop or tablet. A new device is approved from an enrolled one or by OTP or 2FA; a first device needs 2FA, OTP or biometrics (see [Token model](02-token-model.md#adding-a-device)).
+- **Q8. Should revealed data be isolated from the portal's page?** *Answered.* Yes, always. If the page cannot do it, the data is shown in the PDP app. How to do this is for the software specification.
 
 ### Communication and support
 
@@ -71,9 +75,9 @@ Answered questions stay here as a record of the decision.
 
 ### Operations and governance
 
-- **Q11. What happens when the PDP platform is unavailable?** *Mostly answered.* It must be highly resilient, run on more than one cloud provider and use edge computing close to the customer. Most platforms wait and retry. Couriers may load the day's addresses in advance, encrypted and deleted at the end of the day (see [Overview](01-overview.md#hosting-and-resilience)). **Deferred:** the target for how long an outage may last is set in the software specification. Critical systems, such as hospitals, need a separate plan.
+- **Q11. What happens when the PDP platform is unavailable?** *Mostly answered.* It must be highly resilient, run on more than one cloud provider and use edge computing close to the customer. Shops keep taking orders in a reduced mode, and messages wait. Couriers may load the day's addresses in advance, encrypted and deleted at the end of the day (see [Overview](01-overview.md#hosting-and-resilience)). **Deferred:** the target for how long an outage may last is set before the pilot. Critical systems, such as hospitals, need a separate plan.
 - **Q12. How are platforms and customers brought on board?** *Answered.* **Customers** can create an account on a platform through the PDP platform, which issues a random ID that is different for every platform (see the [analysis](05-research-notes.md#how-should-platforms-identify-a-customer-q12)). **Platforms** go through onboarding that depends on the data they need: minimal for communication and marketing, stricter for more sensitive data (see [Overview](01-overview.md#joining-as-a-platform) and UC-18).
-- **Q13. How do other parties that need personal data fit in?** *Mostly answered.* The aim is an ecosystem of connected platforms. For a recipient that is not connected, the platform may look up the data and use it only for that task, without storing it. The platform declares its compliance and is responsible for leaks from its side (see [Overview](01-overview.md#recipients-that-are-not-connected)). Platforms in the High tier have an independent audit and upload the result. **Still open:** how often, and what happens after a failure? Suggestion: yearly, with lookup rights suspended until problems are fixed.
+- **Q13. How do other parties that need personal data fit in?** *Mostly answered.* The aim is an ecosystem of connected platforms. For a recipient that is not connected, the platform may look up the data and use it only for that task, without storing it. The platform signs a contract, declares its compliance, names each recipient, and is responsible for leaks from its side (see [Overview](01-overview.md#recipients-that-are-not-connected)). Platforms in the High tier have an independent audit and upload the result. **Still open:** how often, and what happens after a failure? Suggestion: yearly, with lookup rights suspended until problems are fixed.
 
 ### Sectors and regulation
 
@@ -91,7 +95,7 @@ These follow from the answer to Q1.
 
 - **Q19. What happens to verification evidence?** *Answered.*
   - Only the biometric data needed for matching is kept. It is used only to verify identity, including periodic repeat checks. Original videos and document images are not kept, unless a platform must keep a document by law (Q14).
-  - Biometrics are deleted after the account is closed and the retention period has ended.
+  - Biometrics are deleted when the account is closed, unless a law requires them (changed after review).
   - If a customer does not provide biometrics, the platform is told and decides whether to proceed.
   - Legal differences between countries are handled through configurable retention. The actual rules for each country are covered in Q23.
 - **Q20. Do the levels build on each other?** *Answered.* A customer may hold only some levels. The platform using the information decides which it needs, and the PDP platform collects whatever is missing. Level 3 as described includes a verified identity, so it is taken to need level 2.
@@ -100,19 +104,19 @@ These follow from the answer to Q1.
 
 ### Account closure and retention
 
-- **Q23. What are the retention rules in detail?** *Mostly answered.* Periods are configurable by customer location and platform. Each platform's own period decides whether the customer can return to it. Each item is deleted when the last period of the platforms using it ends. The same applies when a customer leaves only one platform. **Still open:**
-  - What are the actual periods for each country? Some laws limit how long data may be kept, or let a person demand deletion. Shared data kept for the longer period could break the rules of the country with the shorter one.
+- **Q23. What are the retention rules in detail?** *Mostly answered.* Periods are configurable by customer location and platform. The customer can choose "delete now" instead. Each platform's own period decides whether the customer can return to it. Each item is deleted when the last period of the platforms using it ends. The same applies when a customer leaves only one platform. **Still open:**
+  - What are the actual periods for each country? No fixed period was found for Singapore or Malaysia, so 30 days is suggested to start, subject to a lawyer's advice (see [research notes](05-research-notes.md#what-do-singapore-and-malaysia-require-q2-q23-q25)). Some laws limit how long data may be kept, or let a person demand deletion. Shared data kept for the longer period could break the rules of the country with the shorter one.
   - If the customer's location and the platform's location give different periods, which sets that platform's period?
 
 ### Gaps found in review
 
 These came from checking the e-commerce flow from start to finish. The answers are working decisions that may change as the software specification is written.
 
-- **Q24. How does a customer send something to someone else?** *Answered for now.* The customer enters the recipient's details directly with the PDP platform for that delivery only, or the PDP platform asks the recipient for them. They are deleted afterwards (UC-19).
-- **Q25. How do payments and invoices work?** *Answered for now.* The customer pays on the payment provider's own page. The PDP platform completes and sends any invoice that must show a name (UC-21). Whether the shop must keep a named invoice depends on each country's tax rules.
-- **Q26. What about customers who do not want a PDP account, or shops that already hold customer data?** *Answered for now.* One-time checkout uses level 1 verification and automatic deletion (UC-20). Existing shops move customers over in stages and delete the old data (UC-24).
+- **Q24. How does a customer send something to someone else?** *Answered for now.* The customer enters the recipient's details directly with the PDP platform for that delivery only, or the PDP platform asks the recipient for them. The recipient is told, and the details are deleted afterwards (UC-19).
+- **Q25. How do payments and invoices work?** *Answered for now.* The customer pays on the payment provider's own page. The PDP platform completes and sends any invoice that must show a name (UC-21). Most consumer sales in Singapore and Malaysia appear not to need a name; exceptions include single sales above RM10,000 in Malaysia (see [research notes](05-research-notes.md#what-do-singapore-and-malaysia-require-q2-q23-q25)).
+- **Q26. What about customers who do not want a PDP account, or shops that already hold customer data?** *Answered for now.* One-time checkout is the default for a first purchase, with automatic deletion (UC-20). Existing shops start with new orders, move customers over in stages, and decide what to do with older records (UC-24). Shops can leave with the details of customers who agree (UC-25).
 - **Q27. How do returns and failed deliveries work?** *Answered for now.* A failed delivery keeps its label token active (UC-1). A return gets a new label token (UC-22).
 - **Q28. What about information a device reveals by itself?** *Answered for now.* The PDP platform does not hide IP addresses, cookies or device details, and says so plainly. The compliance declaration limits their use, and shops can ask for a fraud signal (see [Overview](01-overview.md#what-this-does-not-solve)).
-- **Q29. How does a customer recover their account?** *Answered for now.* Customers at level 2 and above repeat identity verification with biometrics, followed by a waiting period and a notice to all known contacts (UC-23).
-- **Q30. What happens if the PDP platform itself is breached, or an authority demands data?** *Answered for now.* An agreed plan covers telling customers and platforms. Official requests need a valid legal order, are limited to what it covers, and are recorded (see [Overview](01-overview.md#if-something-goes-wrong-at-the-pdp-platform)). The plan itself still has to be written.
-- **Q31. Who pays?** *Answered for now.* Platforms pay by use, and customers never pay (see [Overview](01-overview.md#who-pays)). Prices are not set.
+- **Q29. How does a customer recover their account?** *Answered for now.* Customers at level 2 and above repeat identity verification with biometrics, or a manual review, followed by a waiting period and a notice to all known contacts. Level 1 customers also have a waiting period (UC-23).
+- **Q30. What happens if the PDP platform itself is breached, or an authority demands data?** *Answered for now.* UC-26 covers who assesses a breach, who is told and by when. Official requests need a valid legal order, are limited to what it covers, and are recorded (see [Overview](01-overview.md#if-something-goes-wrong-at-the-pdp-platform)). Contact details, roles and contract terms still have to be written into a full plan.
+- **Q31. Who pays?** *Answered for now.* Platforms pay by use, and customers never pay (see [Overview](01-overview.md#who-pays)). Prices are not set. The pilot should measure the cost of each order.
