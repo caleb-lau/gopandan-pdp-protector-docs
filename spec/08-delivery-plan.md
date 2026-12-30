@@ -25,6 +25,7 @@ Step 0 can run alongside step 1. Steps 2 onwards cost much more, so they should 
 | Prices and bookings can be made by API | Required |
 | Prices by postal area, without the full address | Required |
 | Delivers across Singapore, with tracking updates | Required |
+| Tracking page does not show the address to anyone with the number | Required, or the shop is not given the number |
 | Contract limits use and storage of personal data | Required |
 | **Prints the label at collection or drop-off** | Strongly preferred (SD-2) |
 | Does not need the customer's phone number | Preferred (SD-7) |

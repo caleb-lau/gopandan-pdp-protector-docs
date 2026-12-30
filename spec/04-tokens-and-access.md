@@ -83,7 +83,7 @@ A refusal gives the platform a general reason only. It never says whether a pers
 | Price a delivery | Postal area | Courier |
 | Deliver | Name, address, phone if required | Courier |
 | Send a message | Email or phone, placeholders used in the template | Messaging provider |
-| Invoice | Name, address if required, email | Email provider |
+| Invoice or receipt | Email. Name and address only if required | Email provider |
 | Support check | None. Result only | Shop |
 | Customer's own view | All their own fields | Customer |
 

@@ -437,9 +437,9 @@ paths:
     post:
       operationId: sendInvoice
       tags: [Messages]
-      summary: Complete and send an invoice
+      summary: Complete and send an invoice, receipt or credit note
       description: |
-        The PDP platform adds the customer's name and address, and sends it. The shop keeps its own
+        The PDP platform adds the customer's name and address if asked, and sends it. The shop keeps its own
         copy with placeholders.
       x-release: 1
       security:
@@ -977,6 +977,9 @@ components:
         customer_token: { $ref: '#/components/schemas/CustomerToken' }
         invoice_number: { type: string, maxLength: 40 }
         issued_on: { type: string, format: date }
+        document_type: { type: string, enum: [receipt, invoice, credit_note], default: receipt }
+        original_invoice_number: { type: string, maxLength: 40, description: 'Required for a credit note.' }
+        show_name: { type: boolean, default: false, description: 'Ask for the name only if the law or the customer needs it.' }
         show_address: { type: boolean, default: false }
         lines:
           type: array

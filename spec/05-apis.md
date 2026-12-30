@@ -33,7 +33,7 @@
 | `POST /messages` | Send an approved message | 1 |
 | `GET /messages/{id}` | See its status | 1 |
 | `POST /messages/{id}/replies` | Answer a customer's reply | 1 |
-| `POST /invoices` | Complete and send an invoice | 1 |
+| `POST /invoices` | Complete and send an invoice, receipt or credit note | 1 |
 | `POST /verifications` | Start a support check | 1 |
 | `GET /verifications/{id}` | See the result | 1 |
 | `GET /customers/{token}` | See whether a token is active | 1 |

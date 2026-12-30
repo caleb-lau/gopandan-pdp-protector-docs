@@ -73,6 +73,8 @@ Core and Vault are each one deployable service with internal modules (SD-3). Spl
 
 ## Release 1 checkout
 
+A summary. [Flows](09-flows.md) shows each part in full, with what happens when something fails.
+
 ```mermaid
 sequenceDiagram
     participant S as Shop server

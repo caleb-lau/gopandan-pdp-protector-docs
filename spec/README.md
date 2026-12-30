@@ -17,6 +17,7 @@ This specification says what to build and how the parts fit together. Release 1,
 | [6. Security](06-security.md) | What could go wrong, and what stops it? |
 | [7. Operations](07-operations.md) | How is it run, monitored, recovered and shut down? |
 | [8. Delivery plan](08-delivery-plan.md) | In what order is it built, and how is it accepted? |
+| [9. Flows](09-flows.md) | How do the parts work together, step by step? Diagrams for each use case |
 
 ## Releases
 
