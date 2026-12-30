@@ -40,10 +40,12 @@ These fill gaps in the project brief. Each needs confirming or correcting.
 | A32 | For customers verified to level 2 or above, adding a device without an enrolled one needs biometrics, not only an OTP. |
 | A33 | Messages opened in the PDP app are kept until read or expired, then discarded. |
 | A34 | Delivery companies that quoted a price but were not chosen have their tokens disabled. |
+| A35 | A customer or platform can never find out whether a person has a PDP account by entering their contact details. |
+| A36 | A fraud signal tells a shop only that an order looks risky, not why. |
 
 ## Open questions
 
-Those marked **Priority** should be settled before the e-commerce software specification starts. Answered questions stay here as a record of the decision.
+Answered questions stay here as a record of the decision.
 
 ### Data and scope
 
@@ -104,13 +106,13 @@ These follow from the answer to Q1.
 
 ### Gaps found in review
 
-These came from checking the e-commerce flow from start to finish.
+These came from checking the e-commerce flow from start to finish. The answers are working decisions that may change as the software specification is written.
 
-- **Q24. Priority: How does a customer send something to someone else?** A gift or an order for a relative needs the recipient's name and address, and the recipient may have no PDP account. Suggestion: the customer enters the recipient's details directly with the PDP platform, for that delivery only, and they are deleted afterwards. If the recipient has an account, they could be asked to supply their own address, so the sender never sees it.
-- **Q25. Priority: How do payments and invoices work?** Card payments may need a cardholder name and billing address, and tax invoices may need the customer's name. Suggestion: the customer pays on the payment provider's own page, so the shop receives no card or billing details. The PDP platform produces or completes any invoice that must show a name.
-- **Q26. Priority: What about customers who do not want a PDP account, or shops that already hold customer data?** Suggestion: allow a one-time checkout with level 1 verification and automatic deletion after delivery and returns. Existing shops move customers over in stages and delete the old data. The protection is only complete once that is done.
-- **Q27. How do returns and failed deliveries work?** The label token ends at delivery, but a return needs a collection address, and a failed delivery needs another attempt. Suggestion: a failed delivery keeps its token active, and a return gets a new label token.
-- **Q28. What about information a device reveals by itself?** A shop still sees IP addresses, cookies and device details, which can help identify someone and are also used to detect fraud. Suggestion: say plainly that the PDP platform does not hide these, limit them through the compliance declaration, and offer shops a fraud signal instead of personal data.
-- **Q29. How does a customer recover their account?** Losing both phone and phone number would lock them out of every connected platform, and weak recovery is an easy way in for an attacker. Suggestion: repeat identity verification with biometrics at level 2 and above, with a waiting period and a notice to all known contacts.
-- **Q30. What happens if the PDP platform itself is breached, or an authority demands data?** Suggestion: an agreed plan for telling customers and platforms, and a rule that official requests need a valid legal order, are recorded, and are limited to what the order covers.
-- **Q31. Who pays?** The brief does not say whether platforms or customers pay, or for what. Suggestion: platforms pay by use and customers never pay. Marketing fees should not become the main income, since that would reward sending more marketing.
+- **Q24. How does a customer send something to someone else?** *Answered for now.* The customer enters the recipient's details directly with the PDP platform for that delivery only, or the PDP platform asks the recipient for them. They are deleted afterwards (UC-19).
+- **Q25. How do payments and invoices work?** *Answered for now.* The customer pays on the payment provider's own page. The PDP platform completes and sends any invoice that must show a name (UC-21). Whether the shop must keep a named invoice depends on each country's tax rules.
+- **Q26. What about customers who do not want a PDP account, or shops that already hold customer data?** *Answered for now.* One-time checkout uses level 1 verification and automatic deletion (UC-20). Existing shops move customers over in stages and delete the old data (UC-24).
+- **Q27. How do returns and failed deliveries work?** *Answered for now.* A failed delivery keeps its label token active (UC-1). A return gets a new label token (UC-22).
+- **Q28. What about information a device reveals by itself?** *Answered for now.* The PDP platform does not hide IP addresses, cookies or device details, and says so plainly. The compliance declaration limits their use, and shops can ask for a fraud signal (see [Overview](01-overview.md#what-this-does-not-solve)).
+- **Q29. How does a customer recover their account?** *Answered for now.* Customers at level 2 and above repeat identity verification with biometrics, followed by a waiting period and a notice to all known contacts (UC-23).
+- **Q30. What happens if the PDP platform itself is breached, or an authority demands data?** *Answered for now.* An agreed plan covers telling customers and platforms. Official requests need a valid legal order, are limited to what it covers, and are recorded (see [Overview](01-overview.md#if-something-goes-wrong-at-the-pdp-platform)). The plan itself still has to be written.
+- **Q31. Who pays?** *Answered for now.* Platforms pay by use, and customers never pay (see [Overview](01-overview.md#who-pays)). Prices are not set.

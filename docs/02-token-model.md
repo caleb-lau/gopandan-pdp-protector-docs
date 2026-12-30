@@ -48,7 +48,7 @@ Otherwise the lookup is refused and the refusal is recorded **(A1)**.
 
 ## Facts instead of data
 
-Sometimes a platform needs an answer, not the data behind it. It can ask for a permitted fact, such as "over 18", to decide which services it may offer. The answer is yes or no where possible, so a date of birth is never revealed. Which facts a platform may ask for is agreed when it joins, and each request is recorded like a lookup.
+Sometimes a platform needs an answer, not the data behind it. It can ask for a permitted fact, such as "over 18", to decide which services it may offer. The answer is yes or no where possible, so a date of birth is never revealed. A fraud signal works the same way: the shop learns that an order looks risky, not why **(A36)**. Which facts a platform may ask for is agreed when it joins, and each request is recorded like a lookup.
 
 ## Revealing data on a customer's device
 
@@ -63,6 +63,8 @@ This protects against a stolen token and a compromised backend database. To prot
 **No secure enclave:** the portal shows a QR code. The customer scans it with the PDP app on a phone that has a secure enclave, and sees the data there. The app names the platform and asks the customer to confirm, because a fraudster could send someone a genuine QR code **(A23)**. Customers without such a phone can use another device with a secure enclave, such as a recent laptop or tablet.
 
 ### Adding a device
+
+This covers customers who can still sign in. For those who cannot, see [UC-23](03-use-cases.md#uc-23-recover-an-account).
 
 | Situation | How the new device is authorised |
 | --- | --- |

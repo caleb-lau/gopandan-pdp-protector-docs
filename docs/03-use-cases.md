@@ -1,6 +1,6 @@
 # 3. Use cases
 
-UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-18 again apply to any sector.
+UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-18 again apply to any sector. UC-19 to UC-22 complete the e-commerce flow, and UC-23 and UC-24 apply to any sector.
 
 "Customer" means the individual concerned: a bank customer, patient, member or shopper.
 
@@ -24,6 +24,12 @@ UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10
 | [UC-16](#uc-16-close-and-reopen-an-account) | Close and reopen an account | Review feedback |
 | [UC-17](#uc-17-act-for-someone-else) | Act for someone else | Review feedback |
 | [UC-18](#uc-18-onboard-a-platform) | Onboard a platform | Review feedback |
+| [UC-19](#uc-19-send-an-order-to-someone-else) | Send an order to someone else | Review feedback |
+| [UC-20](#uc-20-check-out-without-an-account) | Check out without an account | Review feedback |
+| [UC-21](#uc-21-pay-and-receive-an-invoice) | Pay and receive an invoice | Review feedback |
+| [UC-22](#uc-22-return-a-parcel) | Return a parcel | Review feedback |
+| [UC-23](#uc-23-recover-an-account) | Recover an account | Review feedback |
+| [UC-24](#uc-24-move-existing-customers-to-tokens) | Move existing customers to tokens | Review feedback |
 
 *Brief* means the scenario was in the project description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope. *Review feedback* means it came from answers to the open questions.
 
@@ -93,6 +99,7 @@ sequenceDiagram
 **Exceptions**
 - *Another platform presents the transfer token or label token:* it is refused.
 - *The delivery platform looks up the address after completion:* refused, once access has ended **(A7)**.
+- *Nobody is home:* the label token stays active for another attempt. It ends when the parcel is delivered or sent back to the shop.
 - *The QR code is damaged:* a printed parcel number lets the delivery platform find the job and its token.
 - *The parcel crosses a border:* customs may require a name and address on paper (see [recipients that are not connected](01-overview.md#recipients-that-are-not-connected)).
 - *The PDP platform or the courier's connection is unavailable:* the courier uses the day's addresses, loaded in advance and deleted at the end of the day **(A30)**.
@@ -246,7 +253,8 @@ sequenceDiagram
 **Exceptions**
 - *The customer already uses the PDP platform through another platform:* they sign in and reuse their details and verification levels, without retyping anything. The new platform gets its own token and is not told about the other one. This matters most when the other platform is a clinic or a bank.
 - *The shop needs a fact that depends on the address, such as delivery cost:* the delivery platform works it out, as in UC-1.
-- *The customer already has an ordinary account with the shop:* it is linked to the new token, and the shop deletes the personal data it held.
+- *The customer already has an ordinary account with the shop:* it is moved over as in UC-24.
+- *The customer does not want a PDP account:* see UC-20.
 
 ---
 
@@ -541,3 +549,116 @@ Based on the [research notes](05-research-notes.md#how-do-people-prove-they-can-
 - *The business cannot be confirmed:* the application is refused.
 - *An audit fails or is overdue:* lookup rights are suspended until it is resolved (see [Q13](04-open-questions.md#operations-and-governance)).
 - *A platform misuses its access:* it is suspended.
+
+---
+
+## UC-19: Send an order to someone else
+
+**Goal:** A customer sends a gift, or an order for a relative, without the shop learning who receives it.
+
+**Main flow**
+1. At checkout, the customer chooses to send the order to someone else.
+2. The customer picks one of two ways, both handled by the PDP platform and not the shop:
+   - **Enter the address.** The customer types the recipient's details directly into the PDP platform.
+   - **Ask the recipient.** The customer gives only an email address or phone number. The PDP platform contacts the recipient, who supplies their own address. The customer never sees it.
+3. The shop receives a token for this delivery only.
+4. The order is priced and delivered as in UC-1.
+
+**After:** The recipient's details are deleted once the delivery is complete and the return period has passed, unless they have their own PDP account.
+
+**Exceptions**
+- *The recipient declines or does not reply:* the customer is told only that no address was supplied.
+- *The customer wants to know whether someone has a PDP account:* they cannot find out. The request looks the same either way **(A35)**.
+- *Someone uses this to pester a person:* the recipient can block further requests, and repeated requests are limited.
+
+---
+
+## UC-20: Check out without an account
+
+**Goal:** A customer buys something once without creating a PDP account, and the shop still receives no personal data.
+
+**Main flow**
+1. The customer chooses one-time checkout.
+2. The customer enters their details directly with the PDP platform, and verifies their email or phone (level 1).
+3. The shop receives a token for this order only.
+4. The order is delivered as in UC-1. Messages and support work as in UC-3 and UC-4.
+5. The details are deleted once the delivery is complete and the return period has passed.
+
+**Exceptions**
+- *The customer decides to create an account before the details are deleted:* the details move into the new account.
+- *The purchase needs a higher level, such as proof of age:* one-time checkout is not available for it.
+- *The customer returns later:* they are treated as new.
+
+---
+
+## UC-21: Pay and receive an invoice
+
+**Goal:** The shop is paid and issues an invoice without holding the customer's card or billing details.
+
+**Main flow**
+1. The customer pays on the payment provider's own page.
+2. The payment provider tells the shop only whether the payment succeeded, with a payment reference.
+3. The shop creates the invoice, using placeholders for the customer's name and address.
+4. The PDP platform fills in the placeholders and sends the invoice to the customer.
+5. The shop keeps the version with placeholders.
+
+**Exceptions**
+- *The payment provider needs a name or billing address:* the customer enters it on the provider's page. The shop does not see it.
+- *The law requires the shop to keep a named invoice:* it is handled like other [documents that must be kept by law](01-overview.md#documents-a-platform-must-keep-by-law).
+- *A refund is needed:* the shop uses the payment reference.
+
+---
+
+## UC-22: Return a parcel
+
+**Goal:** A customer returns goods without giving the shop their address.
+
+**Main flow**
+1. The customer asks the shop for a return.
+2. The shop requests a new label token from the PDP platform, naming the delivery company.
+3. The customer either drops off the parcel or asks for collection.
+4. For collection, the delivery company scans or enters the label token and looks up the collection address, which the customer has confirmed.
+5. The parcel goes back to the shop, whose own address is not personal data.
+6. The label token ends when the shop receives the parcel.
+
+**Exceptions**
+- *The customer has no printer:* the QR code is shown on their phone.
+- *The return period has passed and the details are deleted:* no return can be started.
+
+---
+
+## UC-23: Recover an account
+
+**Goal:** A customer who has lost their phone, phone number or email regains their PDP account, and an attacker cannot do the same.
+
+**Main flow**
+1. The customer asks to recover their account.
+2. A customer at level 2 or above repeats the identity check, including biometrics. The result is compared with what is held.
+3. The PDP platform sends a notice to every known contact and enrolled device.
+4. A waiting period starts, during which the real owner can stop the recovery.
+5. The customer enrols a new device. Old devices are removed.
+
+**Exceptions**
+- *The customer has only level 1:* they recover it through whichever of their email or phone they still control. If they control neither, the account cannot be recovered, because nothing else proves who they are.
+- *The customer never provided biometrics:* a person reviews their identity document.
+- *The real owner objects:* the recovery stops and the account is checked.
+
+---
+
+## UC-24: Move existing customers to tokens
+
+**Goal:** A shop that already holds customer data replaces it with tokens.
+
+**Main flow**
+1. The shop joins the PDP platform (UC-18).
+2. New customers use the PDP platform from the start.
+3. Existing customers are invited to move when they next sign in or order.
+4. For each customer who agrees, the PDP platform verifies their contact details and gives the shop a token.
+5. The shop deletes the personal data it held for that customer, including in backups as they expire.
+6. By an agreed date, the shop deletes the data of customers who did not move, unless the law requires it to be kept.
+
+**After:** The shop holds only tokens. Until then it is only partly protected, and must not claim otherwise.
+
+**Exceptions**
+- *The held data is out of date:* the customer's own entry in the PDP platform is used.
+- *The customer declines:* they use one-time checkout (UC-20) in future.

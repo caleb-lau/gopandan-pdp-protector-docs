@@ -199,6 +199,15 @@ A platform with lookup rights may look up the data and pass it on, if it:
 
 The PDP platform records each lookup, which helps trace a leak. It is evidence rather than proof, because several platforms may have looked up the same data. The PDP platform also cannot control what the recipient keeps.
 
+## If something goes wrong at the PDP platform
+
+- **Breach.** An agreed plan covers how customers and connected platforms are told, and how affected tokens are replaced.
+- **Demands from authorities.** Data is released only for a valid legal order, limited to what the order covers, and every request is recorded.
+
+## Who pays
+
+Connected platforms pay according to use. Customers never pay. Marketing fees should not become the main income, because that would reward sending customers more marketing.
+
 ## Scope
 
 **Covered now:** the concept, token behaviour, and use cases common to all sectors, and specific scenarios from e-commerce, banking, healthcare and membership.
@@ -208,4 +217,5 @@ The PDP platform records each lookup, which helps trace a leak. It is evidence r
 ## What this does not solve
 
 - **People can copy what they see.** A courier who sees an address can write it down. The platform can limit and record what is revealed, but preventing copying also needs contracts and audits.
+- **Devices reveal information by themselves.** Connected platforms still see IP addresses, cookies and device details, which can help identify someone. The PDP platform does not hide these. The compliance declaration limits how they may be used, and shops can ask for a fraud signal instead of collecting more data **(A36)**.
 - **Risk is concentrated.** One vault means fewer copies, but a breach or outage there affects every connected platform. Its security and availability must be exceptional, all the more because it holds identity documents and biometrics, and a face cannot be changed like a password.
