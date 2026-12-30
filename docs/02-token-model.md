@@ -6,11 +6,12 @@ A token is a reference to a customer's data in the vault. It contains no persona
 
 | Token | Issued to | Purpose | Can be stored? |
 | --- | --- | --- | --- |
-| **Local token** | One connected platform | That platform's lasting reference to a customer | Yes, by that platform |
+| **Local token** | One connected platform | That platform's lasting reference to a customer, created when the customer joins it. It is random, not calculated from personal data | Yes, by that platform |
 | **Transfer token** | One named receiving platform | Carries a customer reference from one platform to another | No; it is exchanged for a local token |
-| **Portal token** | One browser session of one portal | Lets that browser reveal specific data on screen | No **(A4)** |
+| **Label token** | One named delivery platform | Printed as a QR code on a parcel. Can be scanned many times, until the delivery ends **(A21)** | Yes, on the label |
+| **Portal token** | One session of one portal, on one browser or app | Lets that device reveal specific data on screen | No **(A4)** |
 
-Two platforms serving the same customer hold different local tokens. They cannot match their records by comparing tokens.
+Two platforms serving the same customer hold different local tokens. They cannot match their records by comparing tokens, and a token on its own does not identify anyone. The records kept beside it still might, so they need protecting too (see [Overview](01-overview.md#what-counts-as-personal-data)).
 
 ## Moving a customer reference between platforms
 
@@ -45,13 +46,17 @@ Holding a token is not enough to see data. The PDP platform allows a lookup only
 
 Otherwise the lookup is refused and the refusal is recorded **(A1)**.
 
-## Revealing data in a browser
+## Revealing data on a customer's device
 
-A portal token is bound to one browser. The browser proves its identity using a key held in a secure enclave (protected storage on the device that the key cannot be copied out of). A portal token copied to another device therefore does not work.
+Only the customer sees their data on a portal, and only on their own device. Platforms with lookup rights, such as a delivery company, look data up for a task under the rules above, not through a portal **(A22)**.
+
+A portal token is bound to one browser or app. The device proves its identity using a key held in a secure enclave (protected storage on the device that the key cannot be copied out of). A portal token copied to another device therefore does not work.
 
 The portal's backend handles only the token. The personal data goes straight from the PDP platform to the browser. [UC-2](03-use-cases.md#uc-2-reveal-personal-data-on-a-portal) shows the full flow.
 
-This protects against a stolen token and a compromised backend database. It does not by itself protect against malicious code in the portal's own page, which could read data once displayed (see [Q8](04-open-questions.md#portal-and-browser)).
+This protects against a stolen token and a compromised backend database. To protect against malicious code in the portal's own page, the data should, where possible, be displayed in an area that the page's code cannot read.
+
+**No secure enclave:** the portal shows a QR code. The customer scans it with the PDP app on a phone that has a secure enclave, and sees the data there. The app names the platform and asks the customer to confirm, because a fraudster could send someone a genuine QR code **(A23)**.
 
 ## Who holds what
 
@@ -59,7 +64,7 @@ This protects against a stolen token and a compromised backend database. It does
 
 | | Shop | Delivery platform | PDP platform |
 | --- | --- | --- | --- |
-| Name, address, phone, email | No | Looked up when needed, not stored | **Stored** |
+| Name, address, phone, email | No; shown only on the customer's own device | Looked up when needed, not stored | **Stored** |
 | Order contents | Stored | Only parcel details | No |
 | Customer reference | Shop's local token | Delivery platform's local token | Knows both belong to the same customer |
 

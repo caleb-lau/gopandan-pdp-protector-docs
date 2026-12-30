@@ -18,6 +18,11 @@ When a platform needs something done that involves personal data, one of three t
 
 Looking up is the last resort. Data that is looked up is used and discarded, not stored.
 
+## Benefits
+
+- **For customers:** personal data is in one place under their control. They do not retype their details or repeat identity checks for each new platform.
+- **For platforms:** a breach exposes far less. Joining is also quicker for customers, which is expected to increase sign-ups. This should be measured with the first platforms.
+
 ## Where it applies
 
 The platform is not tied to one industry. The same three patterns apply wherever personal information is used:
@@ -29,7 +34,9 @@ The platform is not tied to one industry. The same three patterns apply wherever
 | **Membership** | Refer a member to a partner club | Send a renewal notice | Show a member's name at the front desk |
 | **E-commerce** | Hand a parcel to a delivery company | Send an order confirmation | Show the address to a courier |
 
-Sectors differ in how sensitive their data is and in what the law requires them to keep. Banking and healthcare are the most demanding (see [Q14 and Q15](04-open-questions.md#sectors-and-regulation)).
+Sectors differ in how sensitive their data is and in what the law requires them to keep. Banking and healthcare are the most demanding.
+
+**Order of work:** e-commerce first, then membership, banking and healthcare. The [research notes](05-research-notes.md#which-sectors-are-most-affected-by-breaches-q17) give the breach figures and reasoning.
 
 ## Participants
 
@@ -38,7 +45,7 @@ Sectors differ in how sensitive their data is and in what the law requires them 
 | **Customer** | The individual whose personal data is protected. Used throughout for any such person, whatever the sector calls them | Bank customer, patient, member, shopper |
 | **PDP platform** | Holds the vault, issues tokens, decides on lookups, contacts and verifies customers | This project |
 | **Connected platform** | Any system that holds tokens in place of personal data | Bank, hospital, membership system, e-commerce site, delivery platform |
-| **Portal** | A connected platform's web interface, made up of a backend and a page running in a browser | Online banking, patient portal, shop account page |
+| **Portal** | A connected platform's website or app, made up of a backend and a part running on the customer's device | Online banking, patient portal, shop account page |
 | **Platform staff** | People working for a connected platform | Bank teller, nurse, front-desk staff, support agent, courier |
 
 ## Customer accounts and identity verification
@@ -64,40 +71,62 @@ How the levels work:
 - **Collected when needed.** A customer may hold only some levels. When a platform needs one the customer lacks, the PDP platform carries out the extra steps.
 - **Each platform decides how recent a check must be.** It sees when the level was last verified. If that is too long ago for its needs, it asks the PDP platform to verify again.
 - **Results are shared, evidence is not.** A platform learns whether a level was met and when. It does not receive the video, biometrics or documents behind it **(A12)**.
-- **Biometrics have one purpose.** They are kept by the PDP platform so that identity can be verified again periodically, and are used for nothing else. Only the biometric data needed for matching is kept; the original video and document images are deleted after the check.
+- **Biometrics have one purpose.** They are kept by the PDP platform so that identity can be verified again periodically, and are used for nothing else. Only the biometric data needed for matching is kept; the original video and document images are deleted after the check. The one exception is a document that a platform must keep by law (see [below](#documents-a-platform-must-keep-by-law)).
 - **Biometrics are not forced on anyone.** If a customer does not provide them, the platform is told, and decides whether to proceed.
 
 What levels 3 and 4 check exactly is still to be settled in [Q22](04-open-questions.md#identity-verification).
+
+## Documents a platform must keep by law
+
+Some platforms, such as banks, may have to keep a copy of an identity document. There are two ways to do this without an ordinary copy sitting in the bank's systems:
+
+| | A. Kept in the vault | B. Encrypted copy at the bank |
+| --- | --- | --- |
+| Where the document is | PDP platform | Bank, but unreadable on its own |
+| How the bank opens it | Looks it up with its token | Gets the key from the PDP platform |
+| If the bank's data is stolen | Nothing to steal | The copy is unreadable without the key |
+| When it is no longer needed | Deleted from the vault | Bank deletes its copy; destroying the key makes any leftover copy unreadable |
+| Best suited to | Most cases | Where the law says the bank must hold the document itself |
+
+Option A is the default and B the fallback **(A25)**. In both, the document is kept only for the platform that needs it, follows that platform's retention period, and every opening is recorded. Whether regulators accept each option needs legal advice.
 
 ## Closing an account and retention
 
 When a customer closes their account, their data is kept for a short **retention period** in case they want to reopen it. It is then deleted, including biometrics **(A17)**.
 
 - **Configurable.** The period depends on the customer's location and on the platforms using the data.
-- **The longest period decides deletion.** If several periods apply, the PDP platform keeps the data until the last one ends.
+- **It also applies to leaving one platform.** The customer's PDP account and other platforms carry on as normal.
+- **Data belongs to the platforms that use it.** Each item is linked to the platforms that need it, and deleted when the last of their periods ends. An item used only by one platform goes when that platform's period ends, even if the customer is still active elsewhere.
 - **Each platform's own period decides reopening.** Once a platform's period has ended, the account cannot be reopened for that platform, even if the data is still held because of another.
 - **Longer retention is internal.** A platform is not told that data is still held for another platform.
 
 Example, with made-up periods, for a customer whose data is used by platforms in Singapore (30 days) and Malaysia (90 days):
 
-| Days since closing | Reopen for Singapore platform? | Reopen for Malaysia platform? | Data in vault |
-| --- | --- | --- | --- |
-| 0 to 30 | Yes | Yes | Kept |
-| 31 to 90 | No | Yes | Kept |
-| After 90 | No | No | Deleted |
+| Days since closing | Reopen for Singapore platform? | Reopen for Malaysia platform? | Data used only by Singapore | Data used by Malaysia or both |
+| --- | --- | --- | --- | --- |
+| 0 to 30 | Yes | Yes | Kept | Kept |
+| 31 to 90 | No | Yes | Deleted | Kept |
+| After 90 | No | No | Deleted | Deleted |
 
 [UC-16](03-use-cases.md#uc-16-close-and-reopen-an-account) shows the flow, and [Q23](04-open-questions.md#account-closure-and-retention) lists what is still open.
+
+## Hosting and resilience
+
+- **Highly resilient.** The PDP platform runs across more than one cloud provider, so that the loss of one does not stop the service.
+- **Close to the customer.** Edge computing keeps response times short. Edge locations must not hold personal data outside the country it has to stay in **(A20)**.
+- **In-country where required.** If data must stay in a country, it is hosted in a data centre there.
+- **Cloud first.** The service starts on public cloud and may move to its own infrastructure as it grows.
 
 ## Principles
 
 | ID | Principle |
 | --- | --- |
-| P1 | **One home for personal data.** It is stored only in the PDP platform. |
-| P2 | **No transfer between platforms.** Platforms exchange tokens, never personal or identifiable information. |
+| P1 | **One home for personal data.** It is stored in readable form only in the PDP platform. |
+| P2 | **No transfer between platforms.** Platforms exchange tokens, never personal or identifiable information. The one exception is a recipient that is not connected to the PDP platform (see below). |
 | P3 | **Only as needed.** Each lookup returns only what the task requires. |
 | P4 | **No global token.** Every token is specific to the platform it was issued for, and is useless to any other. |
 | P5 | **Look up, don't store.** Platforms authorised to look up data may use it but not keep it. |
-| P6 | **Reveal at the edge.** When a portal shows personal data, the browser gets it directly from the PDP platform. It never passes through the portal's backend. |
+| P6 | **Reveal only on the customer's own device.** A portal shows personal data only to the customer it belongs to. Their browser or app gets it directly from the PDP platform. It never passes through the portal's backend and, where possible, the portal's own code cannot read it. |
 | P7 | **PDP handles contact.** Emails and other messages to customers are sent by the PDP platform. |
 | P8 | **PDP handles identity checks.** One-time passwords (OTPs), identity challenges and all verification levels are run by the PDP platform. |
 | P9 | **Every lookup is accountable.** Who looked up what, when and why is recorded. **(A1)** |
@@ -106,9 +135,22 @@ Example, with made-up periods, for a customer whose data is used by platforms in
 
 Working definition **(A2)**: anything that identifies, locates or contacts an individual, such as name, postal address, phone number, email address, date of birth, government ID numbers, identity documents and biometrics.
 
-Each platform keeps its own business records, such as bank transactions, medical records, membership history or orders, linked to a token rather than to a name **(A11)**. The PDP platform does not hold them.
+Each platform keeps its own business records, such as bank transactions, medical records, membership history or orders, linked to a token rather than to a name **(A11)**. Where needed, the vault can also hold sensitive items for a sector, such as allergies, account numbers or insurance numbers. These are linked to the platform they belong to and follow its retention period.
 
-Removing the name does not make such records harmless. A rare diagnosis, a pattern of transactions or a free-text note can still identify someone, so these records remain sensitive and still need protecting (see [Q3](04-open-questions.md#data-and-scope) and [Q15](04-open-questions.md#sectors-and-regulation)).
+Removing the name does not make such records harmless. A rare diagnosis, a pattern of transactions or a free-text note can still identify someone, so these records remain sensitive and still need protecting (see [Q3](04-open-questions.md#data-and-scope)).
+
+## Recipients that are not connected
+
+The aim is an ecosystem in which every party uses tokens. Until then, some recipients, such as a payment network or customs authority, will still need actual personal data.
+
+A platform with lookup rights may look up the data and pass it on, if it:
+
+- uses the data only for that task and does not store it
+- has declared its compliance with these rules
+- is audited, with the audit result uploaded to the PDP platform
+- accepts responsibility if the data leaks from its side
+
+The PDP platform records each lookup, which helps trace a leak. It is evidence rather than proof, because several platforms may have looked up the same data. The PDP platform also cannot control what the recipient keeps.
 
 ## Scope
 

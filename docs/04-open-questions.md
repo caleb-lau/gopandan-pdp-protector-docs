@@ -16,19 +16,27 @@ These fill gaps in the project brief. Each needs confirming or correcting.
 | A8 | Customers can opt out of non-essential messages, and the PDP platform enforces it. |
 | A9 | **Confirmed.** During support calls, the customer's identity is verified by the PDP platform. |
 | A10 | Customers enter personal data directly with the PDP platform, never through a connected platform. |
-| A11 | Platforms keep their own business records, such as transactions or medical records, linked to a token. The vault holds only personal data. |
+| A11 | Platforms keep their own business records, such as transactions or medical records, linked to a token. **Amended:** the vault can also hold sensitive items for a sector where needed (Q15). |
 | A12 | The PDP platform performs identity verification (**confirmed**). Platforms receive only the result and its date, not the evidence (to be confirmed). |
 | A13 | Emergency access exists for situations such as urgent medical care, with every use recorded and reviewed. |
 | A14 | A platform can broadcast only to its own customers, not to everyone in the vault. |
 | A15 | Marketing goes only to customers who have agreed to it. |
 | A16 | Broadcasts to very small groups are refused, and platforms see only totals. |
 | A17 | After closure, biometrics are kept until the retention period ends, like the rest of the data, rather than being deleted immediately. |
-| A18 | A closed account is inactive during retention: no lookups, transfers or messages. |
+| A18 | A closed account is inactive during retention: no lookups, transfers or messages. The exception is a lookup a platform needs for a legal duty, such as a regulator's request to a bank. |
 | A19 | A platform is told that biometrics were not provided, but not the reason, which could reveal a disability or belief. |
+| A20 | Edge locations do not hold personal data outside the country it must stay in. |
+| A21 | **Confirmed.** The QR code on a parcel holds a separate label token. It can be scanned many times, unlike a transfer token, and ends with the delivery. |
+| A22 | **Confirmed.** "Revealed only on the customer's own device" applies to portals. Platforms with lookup rights, such as delivery companies, can still look up data for a task. |
+| A23 | When a QR code is used because a device has no secure enclave, the data is shown on the phone, not on the original device, and the customer confirms first. |
+| A24 | Delivery charges are worked out from the delivery area, not the full address. |
+| A25 | Where a document must be kept by law, keeping it in the vault is the default. An encrypted copy at the platform is used only if the law requires the platform to hold it. |
+| A26 | The preferred name given to a support agent is chosen by the customer, shown for the call and not stored. |
+| A27 | A platform's phone system does not keep callers' numbers after passing the call on. |
 
 ## Open questions
 
-The five marked **Priority** affect the most other decisions. Answered questions stay here as a record of the decision.
+The two marked **Priority** affect the most other decisions. Answered questions stay here as a record of the decision.
 
 ### Data and scope
 
@@ -43,31 +51,33 @@ The five marked **Priority** affect the most other decisions. Answered questions
 
 ### Delivery
 
-- **Q5. Priority: How do labels, routing and sorting work without storing the address?** Options include labels with only a scannable code, routing performed by the PDP platform, or a time-limited exception to P5. Also, does an address change apply to a delivery already under way?
+- **Q5. How do labels, routing and sorting work without storing the address?** *Mostly answered.* The customer confirms the address on their own device. The delivery platform works out the charge from the token. The shipping label shows only a QR code holding a token, which the delivery platform scans to look up the details without storing them (UC-1). **Still open:** does an address change apply to a delivery already under way? Suggestion: yes, until the parcel is out for delivery.
 
 ### Portal and browser
 
-- **Q6. Priority: Who may reveal data on a portal?** Only customers viewing their own data, or also staff viewing a customer's? Staff access carries much greater risk and would need its own controls.
-- **Q7. What happens when a device has no usable secure enclave?** Options are refusing, a weaker fallback, or sending the user to the PDP platform. How is a new browser enrolled and tied to the right person?
-- **Q8. Should revealed data be isolated from the portal's page?** If the portal's own code can read what is displayed, it could send it back to its backend, defeating P6. Displaying the data in an area controlled by the PDP platform would prevent this.
+- **Q6. Who may reveal data on a portal?** *Answered.* Only customers, viewing their own data on their own device. The data never passes through the platform's backend.
+- **Q7. What happens when a device has no usable secure enclave?** *Mostly answered.* The customer is asked to use a device that has one. A QR code opens the PDP app on their phone. **Still open:** how is a new device enrolled and tied to the right person, and how do customers without a suitable phone take part? Suggestion: approve a new device from one already trusted, or repeat identity verification if there is none.
+- **Q8. Should revealed data be isolated from the portal's page?** *Answered.* Yes, where possible. How to do this is for the software specification.
 
 ### Communication and support
 
-- **Q9. How are message content and replies handled?** Are messages free-form or approved templates? Are replies relayed through the PDP platform?
-- **Q10. How is a caller found when they have no reference number?** The agent cannot search by name or phone number because the platform does not hold them. The PDP platform could identify the caller and return that platform's token.
+- **Q9. How are messages and replies handled?** *Mostly answered.* Transactional, alert and marketing messages use approved templates. Conversations are free text. The PDP platform relays replies so contact details stay hidden (UC-3). **Still open:** the PDP platform would see message content, such as a clinic's appointment reminder. Is that acceptable, or should sensitive messages say only "You have a message" and open in a secure place?
+- **Q10. How is a customer found when they phone support without a reference number?** *Answered.* The platform forwards the call and caller ID to the PDP platform, which finds the profile and verifies the customer, for example by OTP. It then returns the call with the platform's own ID for the customer and their preferred name (UC-4).
 
 ### Operations and governance
 
-- **Q11. Priority: What happens when the PDP platform is unavailable?** Deliveries, messages and support would all stop, and hospitals could not confirm who a patient is. Temporary copies would help, but weaken P5.
-- **Q12. How are platforms approved?** Who decides which platforms may join, which fields they may look up and for what purpose, and how is "look up, don't store" enforced?
-- **Q13. How do other parties that need personal data fit in?** Payment networks, other banks, insurers, tax and customs often need a name or address. What happens when they are not connected to the PDP platform?
+- **Q11. Priority: What happens when the PDP platform is unavailable?** *Partly answered.* It must be highly resilient, run on more than one cloud provider and use edge computing close to the customer. **Still open:** what each platform does if it is unavailable anyway. A shop can wait, but a hospital cannot. How long an outage is acceptable, and is any emergency copy allowed?
+- **Q12. How are platforms and customers brought on board?** *Partly answered.* A customer can create an account on a platform through the PDP platform, which issues a random ID that is different for every platform. See the [analysis](05-research-notes.md#how-should-platforms-identify-a-customer-q12). **Still open:** who approves a *platform*, and decides which data it may look up and why? Suggestion: each platform applies, states its purpose for each item, and signs the compliance declaration. Platforms that only pass on tokens get a light review; those with lookup rights get a full one.
+- **Q13. How do other parties that need personal data fit in?** *Mostly answered.* The aim is an ecosystem of connected platforms. For a recipient that is not connected, the platform may look up the data and use it only for that task, without storing it. The platform declares its compliance, is audited, uploads the audit result to the PDP platform, and is responsible for leaks from its side (see [Overview](01-overview.md#recipients-that-are-not-connected)). **Still open:** who carries out the audit, how often, and what happens if a platform fails or does not submit one? Suggestion: an independent auditor, yearly for platforms with lookup rights, with lookup rights suspended until problems are fixed.
 
 ### Sectors and regulation
 
-- **Q14. Priority: What happens when a sector's rules require a platform to hold personal data itself?** Banks and healthcare providers commonly have identity and record-keeping duties. Options are guaranteed long-term lookup rights, the PDP platform keeping records on the platform's behalf, or a defined exception to P1. For example, a bank may have to keep a copy of the identity document, but the PDP platform deletes the image after checking it (Q19). This needs legal advice for each country.
-- **Q15. Is sector-specific sensitive data in scope?** A11 leaves medical records and transactions with each platform. Should the vault also protect any of them, such as allergies, account numbers or insurance numbers?
-- **Q16. How do people act for someone else?** Parents, guardians, carers and holders of legal authority may need to provide data, verify identity or give consent for another person.
-- **Q17. Priority: Which sector comes first?** The concept suits all of them, but the requirements differ greatly. Membership and e-commerce are simpler starting points; banking and healthcare raise the hardest legal and safety questions.
+- **Q14. Priority: What happens when a sector's rules require a platform to hold personal data itself?** *Mostly answered.* The PDP platform holds it on their behalf, in the country if required. A bank can look up identity documents with its token, or hold an encrypted copy whose key stays with the PDP platform (see [Overview](01-overview.md#documents-a-platform-must-keep-by-law)). Hosting starts on cloud and may later use its own infrastructure. **Still open:**
+  - Do regulators in each country accept either option? In particular, a bank may have to produce a document even if the PDP platform is unavailable. This needs legal advice.
+  - If a customer and a platform are in different countries, which country's hosting rule applies?
+- **Q15. Is sector-specific sensitive data in scope?** *Answered.* Yes, where needed. Each item is linked to the platform it belongs to. When the customer leaves that platform and its retention period ends, the item is deleted, even if their PDP account is still active elsewhere.
+- **Q16. How do people act for someone else?** *Answered.* Each person has their own account, and a verified link lets one act for another. Parents create accounts for young children with proof such as a birth certificate. Adults invite their own carers. Legal documents are needed when an adult cannot decide. See UC-17 and the [research notes](05-research-notes.md#how-do-people-prove-they-can-act-for-someone-else-q16). Age limits and accepted documents still need setting for each country.
+- **Q17. Which sector comes first?** *Answered.* E-commerce first, with membership and banking to follow. The order should reflect which industries are most affected by breaches. The [research notes](05-research-notes.md#which-sectors-are-most-affected-by-breaches-q17) recommend e-commerce, membership, banking, then healthcare.
 - **Q18. Can the same person be linked across sectors?** The PDP platform can see that one person uses a particular bank, clinic and club, which is sensitive in itself. Should it be designed so that even its operators cannot easily see this?
 
 ### Identity verification
@@ -75,7 +85,7 @@ The five marked **Priority** affect the most other decisions. Answered questions
 These follow from the answer to Q1.
 
 - **Q19. What happens to verification evidence?** *Answered.*
-  - Only the biometric data needed for matching is kept. It is used only to verify identity, including periodic repeat checks. Original videos and document images are not kept.
+  - Only the biometric data needed for matching is kept. It is used only to verify identity, including periodic repeat checks. Original videos and document images are not kept, unless a platform must keep a document by law (Q14).
   - Biometrics are deleted after the account is closed and the retention period has ended.
   - If a customer does not provide biometrics, the platform is told and decides whether to proceed.
   - Legal differences between countries are handled through configurable retention. The actual rules for each country are covered in Q23.
@@ -85,8 +95,6 @@ These follow from the answer to Q1.
 
 ### Account closure and retention
 
-- **Q23. What are the retention rules in detail?** *Partly answered.* Periods are configurable by customer location and platform, the longest one decides when data is deleted, and each platform's own period decides whether the account can be reopened for it. **Still open:**
-  - What are the actual periods for each country? Some laws limit how long data may be kept, or let a person demand deletion. Keeping data for the longest period could break the rules of the country with the shorter one.
-  - When one platform's period ends, is data that only that platform needed deleted then, or kept until the longest period ends?
-  - If the customer's location and the platform's location give different periods, which sets that platform's reopening period?
-  - Does a customer who withdraws access from one platform (UC-8) get the same chance to change their mind?
+- **Q23. What are the retention rules in detail?** *Mostly answered.* Periods are configurable by customer location and platform. Each platform's own period decides whether the customer can return to it. Each item is deleted when the last period of the platforms using it ends. The same applies when a customer leaves only one platform. **Still open:**
+  - What are the actual periods for each country? Some laws limit how long data may be kept, or let a person demand deletion. Shared data kept for the longer period could break the rules of the country with the shorter one.
+  - If the customer's location and the platform's location give different periods, which sets that platform's period?

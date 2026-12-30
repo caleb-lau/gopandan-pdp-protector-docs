@@ -1,6 +1,6 @@
 # 3. Use cases
 
-UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-16 again apply to any sector.
+UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-17 again apply to any sector.
 
 "Customer" means the individual concerned: a bank customer, patient, member or shopper.
 
@@ -22,6 +22,7 @@ UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10
 | [UC-14](#uc-14-meet-a-platforms-verification-requirement) | Meet a platform's verification requirement | Review feedback |
 | [UC-15](#uc-15-send-a-broadcast-to-a-customer-segment) | Send a broadcast to a customer segment | Review feedback |
 | [UC-16](#uc-16-close-and-reopen-an-account) | Close and reopen an account | Review feedback |
+| [UC-17](#uc-17-act-for-someone-else) | Act for someone else | Review feedback |
 
 *Brief* means the scenario was in the project description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope. *Review feedback* means it came from answers to the open questions.
 
@@ -35,44 +36,75 @@ UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10
 
 **Before:** The shop holds its local token for the customer. The delivery platform has lookup rights for delivery details.
 
+**Checkout: confirm the address and the charge**
+
+```mermaid
+sequenceDiagram
+    participant C as Customer's device
+    participant S as Shop
+    participant PDP as PDP platform
+    participant D as Delivery platform
+    S-->>C: Checkout page with portal token
+    C->>PDP: Look up address (portal token, proof from secure enclave)
+    PDP-->>C: Address, shown only on this device
+    S->>PDP: Request transfer token for Delivery platform
+    PDP-->>S: Transfer token
+    S->>D: Ask for delivery charge (transfer token, parcel size)
+    D->>PDP: Exchange transfer token
+    PDP-->>D: Delivery platform's local token
+    D->>PDP: Look up delivery area
+    PDP-->>D: Delivery area
+    D-->>S: Delivery charge, no address
+    S-->>C: Show charge
+    C->>S: Confirm order
+```
+
+**Delivery: label, scan and deliver**
+
 ```mermaid
 sequenceDiagram
     participant S as Shop
     participant PDP as PDP platform
     participant D as Delivery platform
     participant C as Courier
-    S->>PDP: Request transfer token for Delivery platform
-    PDP-->>S: Transfer token
-    S->>D: Delivery request (transfer token, parcel details)
-    D->>PDP: Exchange transfer token
-    PDP-->>D: Delivery platform's local token
-    D->>D: Store local token with the delivery job
-    C->>D: Open delivery job
-    D->>PDP: Look up name and address (local token)
-    PDP-->>D: Name and address
+    S->>PDP: Request label token for Delivery platform
+    PDP-->>S: Label token
+    S->>S: Print label with QR code only
+    S->>D: Hand over parcel
+    D->>D: Scan QR code
+    D->>PDP: Look up delivery details (label token)
+    PDP-->>D: Address, and contact details if needed
     D-->>C: Show details, do not store
     C->>D: Mark as delivered
+    D->>PDP: Delivery complete, end label token
     D->>S: Delivery status, no personal data
 ```
 
 **After:** The shop knows the parcel arrived. The delivery platform keeps its job record and local token, but no address.
 
+**Notes**
+- The delivery platform uses only the delivery area to work out the charge, and looks up the full address once the order is confirmed **(A24)**.
+- The label shows no name or address. Anyone else who scans it learns nothing.
+- Sorting and route planning look up the address when needed and discard it.
+
 **Exceptions**
-- *Another platform presents the transfer token:* the exchange is refused.
+- *Another platform presents the transfer token or label token:* it is refused.
 - *The delivery platform looks up the address after completion:* refused, once access has ended **(A7)**.
+- *The QR code is damaged:* a printed parcel number lets the delivery platform find the job and its token.
+- *The parcel crosses a border:* customs may require a name and address on paper (see [recipients that are not connected](01-overview.md#recipients-that-are-not-connected)).
 - *The PDP platform is unavailable:* the address cannot be looked up (see [Q11](04-open-questions.md#operations-and-governance)).
 
-**To resolve:** Delivery normally relies on printed labels, route planning and delivery areas, all of which use the address. See [Q5](04-open-questions.md#delivery).
+**To resolve:** Whether an address change applies to a delivery already under way. See [Q5](04-open-questions.md#delivery).
 
 ---
 
 ## UC-2: Reveal personal data on a portal
 
-**Goal:** Someone using a portal sees personal data on screen without the portal's backend receiving it.
+**Goal:** A customer using a portal sees their own personal data on screen without the portal's backend receiving it.
 
 **Example:** A customer checks the delivery address on their order in the shop's portal. The same flow serves a patient portal or online banking.
 
-**Before:** The user is signed in to the portal, and their browser has an identity protected by a secure enclave that the PDP platform recognises.
+**Before:** The customer is signed in to the portal on their own device, and its browser or app has an identity protected by a secure enclave that the PDP platform recognises.
 
 ```mermaid
 sequenceDiagram
@@ -93,9 +125,8 @@ sequenceDiagram
 
 **Exceptions**
 - *The token is used in another browser:* refused.
-- *The device has no secure enclave:* to be decided (see [Q7](04-open-questions.md#portal-and-browser)).
-
-**To resolve:** The brief refers to the customer's browser. Whether staff can also reveal customer data this way is open (see [Q6](04-open-questions.md#portal-and-browser)).
+- *The device has no secure enclave:* the portal shows a QR code, which the customer scans with the PDP app on a phone that has one. The data is shown on the phone **(A23)**.
+- *Platform staff open the same page:* no personal data is shown. Staff who need to act for the customer use UC-3, UC-4 or UC-6.
 
 ---
 
@@ -125,7 +156,16 @@ sequenceDiagram
 - *The customer has opted out of this type of message:* it is not sent **(A8)**.
 - *Delivery fails:* the platform is told it failed, without seeing the address.
 
-**To resolve:** A customer's direct reply would reveal their address to the platform unless the PDP platform relays it (see [Q9](04-open-questions.md#communication-and-support)).
+**Kinds of message**
+
+| Kind | Example | Rule |
+| --- | --- | --- |
+| Transactional | "Your order has shipped" | Template approved in advance |
+| Alert | "Unusual payment on your account" | Template approved in advance, sent with priority |
+| Conversation | Customer asks the shop about a refund | Free text both ways, relayed by the PDP platform |
+| Marketing | "20% off this weekend" | Template, only to customers who agreed (UC-15) |
+
+**Replies:** The PDP platform relays them, so the customer's email address and phone number stay hidden.
 
 ---
 
@@ -154,8 +194,34 @@ sequenceDiagram
 
 **Exceptions**
 - *Verification fails:* the agent does not discuss the account. Repeated failures are limited and recorded.
-- *The customer has no reference number:* the agent has no token to start from (see [Q10](04-open-questions.md#communication-and-support)).
+- *The customer has no reference number:* they are identified from their phone number, as described below.
 - *The customer has lost access to their phone or email:* the PDP platform needs another way to verify them.
+
+**Variation: no reference number**
+
+```mermaid
+sequenceDiagram
+    participant C as Customer
+    participant P as Platform phone system
+    participant PDP as PDP platform
+    participant A as Support agent
+    C->>P: Calls support
+    P->>PDP: Forward call with caller ID
+    PDP->>PDP: Find profile by phone number
+    PDP->>C: Send OTP to registered contact
+    C->>PDP: Enter OTP
+    PDP->>PDP: Verify customer's identity
+    PDP-->>P: Return call with platform's local token and preferred name
+    P->>A: Connect verified customer
+    A->>C: Greet by preferred name
+```
+
+- **Caller ID only suggests who is calling.** It can be faked, so nothing is returned until the OTP or identity challenge succeeds.
+- **The customer enters the OTP on their keypad or in the PDP app,** never by telling the agent.
+- **The preferred name is the only personal detail shared.** The customer chooses it, and it is shown for the call but not stored **(A26)**.
+- **The platform's phone system does not keep the caller's number (A27).**
+- *Caller ID is hidden or not recognised:* the customer verifies through the PDP app, or gives their phone number to the PDP platform's automated step.
+- *Verification fails, or the caller is not a customer of this platform:* the platform is told only that the caller could not be verified. Otherwise it could learn who has a PDP account.
 
 ---
 
@@ -163,21 +229,22 @@ sequenceDiagram
 
 **Derived.** The other use cases assume the data is already in the vault.
 
-**Goal:** A customer supplies their details without the connected platform receiving them. The example is a shop checkout; registering as a patient or member works the same way.
+**Goal:** A customer supplies their details without the connected platform receiving them. The example is a shop; registering as a patient or member works the same way.
 
 **Main flow (A10)**
-1. The customer reaches the address step at the shop's checkout.
-2. The shop hands this step to the PDP platform.
+1. The customer chooses to create their shop account with the PDP platform, much like "Sign in with Google".
+2. The shop hands them over to the PDP platform.
 3. The customer signs in to their PDP account, or creates one and verifies their email or phone (level 1). They then enter their details, or confirm those already held.
 4. The PDP platform shows which platforms will use the data and why, and the customer agrees.
-5. The PDP platform gives the shop a local token.
-6. The shop completes the order using the token.
+5. The PDP platform creates a local token that only this shop can use, and gives it to the shop.
+6. The shop creates the account against the token. It receives no name or email.
 
 **After:** The vault holds the details; the shop holds only a token.
 
 **Exceptions**
-- *The customer already uses the PDP platform through another platform:* they verify themselves and reuse their details. The new platform gets its own token and is not told about the other one. This matters most when the other platform is a clinic or a bank.
-- *The shop needs a fact that depends on the address, such as delivery cost:* the PDP platform could return only a derived answer, such as a delivery zone (see [Q4](04-open-questions.md#data-and-scope)).
+- *The customer already uses the PDP platform through another platform:* they sign in and reuse their details and verification levels, without retyping anything. The new platform gets its own token and is not told about the other one. This matters most when the other platform is a clinic or a bank.
+- *The shop needs a fact that depends on the address, such as delivery cost:* the delivery platform works it out, as in UC-1.
+- *The customer already has an ordinary account with the shop:* it is linked to the new token, and the shop deletes the personal data it held.
 
 ---
 
@@ -221,8 +288,10 @@ sequenceDiagram
 **Main flow**
 1. The customer verifies themselves and sees which platforms have access and what each has looked up.
 2. The customer withdraws a platform's access.
-3. The PDP platform disables that platform's token. Lookups, transfers and messages using it are refused.
-4. Other platforms are unaffected.
+3. The PDP platform suspends that platform's token. Lookups, transfers and messages using it are refused.
+4. The platform's retention period starts. Until it ends, the customer can restore access.
+5. When it ends, the token is permanently disabled, and data used only by that platform is deleted.
+6. Other platforms are unaffected.
 
 **Exceptions**
 - *Something is still in progress, such as an order or a course of treatment:* the customer is warned of the consequences.
@@ -266,7 +335,7 @@ sequenceDiagram
 
 **Exceptions**
 - *A regulator or court demands the customer's identity:* the bank must be able to produce it, so lookup rights must last as long as the legal duty.
-- *The law requires the bank to hold the records itself:* this conflicts with P1 (see [Q14](04-open-questions.md#sectors-and-regulation)).
+- *The law requires a copy of the identity document to be kept:* the bank looks it up in the vault with its token, or holds an encrypted copy whose key stays with the PDP platform (see [Overview](01-overview.md#documents-a-platform-must-keep-by-law)).
 - *A payment must carry the customer's name to another bank:* this conflicts with P2 when the other bank is not connected (see [Q13](04-open-questions.md#operations-and-governance)).
 
 ---
@@ -400,9 +469,9 @@ sequenceDiagram
 **Closing**
 1. The customer verifies themselves and asks to close their account.
 2. The PDP platform works out the retention period for each connected platform, based on its settings and the customer's location.
-3. The account becomes inactive. Lookups, transfers and messages are refused for all platforms **(A18)**.
-4. When Singapore's period ends, the Singapore platform's token is permanently disabled.
-5. When Malaysia's period ends, no period remains. The Malaysia platform's token is disabled and all the customer's data is deleted, including biometrics.
+3. The account becomes inactive. Lookups, transfers and messages are refused for all platforms, except where a platform has a legal duty **(A18)**.
+4. When Singapore's period ends, the Singapore platform's token is permanently disabled, and data used only by that platform is deleted.
+5. When Malaysia's period ends, no period remains. The Malaysia platform's token is disabled and all remaining data is deleted, including biometrics.
 
 **Reopening**
 1. The customer verifies themselves and asks to reopen the account.
@@ -416,3 +485,28 @@ sequenceDiagram
 - *The customer later returns to the Singapore platform:* they are treated as new there, and the platform receives a new token (UC-5).
 - *All periods have ended:* nothing can be restored. The customer opens a new account and verifies again.
 - *Something is still in progress, such as a delivery:* the customer is warned before closing, as in UC-8.
+
+---
+
+## UC-17: Act for someone else
+
+Based on the [research notes](05-research-notes.md#how-do-people-prove-they-can-act-for-someone-else-q16).
+
+**Goal:** A parent, guardian or carer can act for another person without sharing that person's login.
+
+**A parent and a young child**
+1. The parent, already verified to level 2, asks to create an account for their child.
+2. The parent provides proof, such as a birth certificate.
+3. The PDP platform checks the proof and creates the child's own account, linked to the parent.
+4. The parent acts for the child within set limits, and every action is recorded.
+5. As the child gets older, the child must also agree. The link ends when they become an adult.
+
+**An adult and their carer**
+1. The adult invites the carer from their own account and chooses what the carer may do.
+2. The carer verifies to level 2 and accepts.
+3. The adult can see what the carer has done, and end the link at any time.
+
+**Exceptions**
+- *The adult can no longer make decisions:* the representative provides a power of attorney or court order, which a person checks.
+- *There is a dispute, or a risk of harm:* the link is suspended while it is reviewed.
+- *The carer's role ends:* the link is removed. Both accounts continue.
