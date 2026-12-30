@@ -4,9 +4,9 @@ PDP Protector (the "PDP platform") keeps individuals' personal data in one secur
 
 It is meant for any platform that uses personal information, including banks, hospitals and other healthcare providers, membership organisations and e-commerce sites.
 
-**Status:** Draft for review. These documents describe the concept and its use cases. The software specification (architecture, APIs, data schemas, technology choices) is deliberately not started; it follows once these are agreed.
+**Status:** Draft for review. The concept and use cases are in `docs/`. The software specification, based on them, is in [`spec/`](spec/README.md).
 
-## Documents
+## Concept documents
 
 | Document | Contents |
 | --- | --- |
@@ -16,6 +16,10 @@ It is meant for any platform that uses personal information, including banks, ho
 | [4. Assumptions and open questions](docs/04-open-questions.md) | Gaps filled in while drafting, and decisions needed |
 | [5. Research notes](docs/05-research-notes.md) | Breaches by sector, sign-in methods, acting for someone else, and rules in Singapore and Malaysia |
 | [6. Review findings](docs/06-review-findings.md) | Outcome of the CISO, entrepreneur, customer and regulator reviews, and what was done |
+
+## Software specification
+
+Start with the [specification overview](spec/README.md). It lists the releases, and the decisions that need confirming.
 
 ## How to review
 

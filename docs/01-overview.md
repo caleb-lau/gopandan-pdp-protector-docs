@@ -265,13 +265,13 @@ Connected platforms pay according to use. Customers never pay. Marketing fees sh
 
 - 3 to 5 independent shops in Singapore, starting with one, for 8 to 12 weeks. The likely buyer is a mid-sized brand that sells directly to customers.
 - One-time checkout is the default, with an account offered after purchase.
-- Couriers do not need to be connected. The PDP platform books them through their existing systems with a normal label, so the address is visible on the parcel but not to the shop. QR labels follow once a courier joins.
+- Couriers do not need to be connected. The PDP platform books them through their existing systems with a normal label, so the address is visible on the parcel. The courier should print the label at collection or drop-off, because a label printed by the shop would put the address in the shop's systems. QR labels follow once a courier joins.
 - No identity checks above level 1, marketing broadcasts, banking or healthcare.
 - Before the full software specification, about 20 shops are interviewed to see whether they would pay (see [Review findings](06-review-findings.md#suggested-pilot)).
 
 **First markets:** Singapore or Malaysia. Singapore first is recommended (see the [research notes](05-research-notes.md#what-do-singapore-and-malaysia-require-q2-q23-q25)). Retention periods, breach deadlines, invoice rules and hosting location are settings for each country, not fixed in the design.
 
-**Left for the software specification:** architecture, APIs, data schemas, cryptography, technology choices, performance targets and deployment.
+**Covered in the [software specification](../spec/README.md):** architecture, APIs, data schemas, cryptography, technology choices, performance targets and deployment.
 
 ## What this does not solve
 

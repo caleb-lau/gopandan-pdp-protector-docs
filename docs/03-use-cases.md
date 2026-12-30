@@ -95,7 +95,7 @@ sequenceDiagram
 
 **After:** The shop knows the parcel arrived. The delivery platform keeps its job record and local token, but no address.
 
-**In the pilot, couriers are not connected.** The PDP platform books the courier through its existing system and prints a normal label. The shop still never sees the address in its systems, but it is visible on the parcel. The courier is treated as a [recipient that is not connected](01-overview.md#recipients-that-are-not-connected).
+**In the pilot, couriers are not connected.** The PDP platform books the courier through its existing system and the courier prints a normal label at collection or drop-off. The address is then on the parcel, where staff may see it, but not in the shop's systems. If the shop has to print the label itself, the address does reach its computer and printer, and it must not claim otherwise. The courier is treated as a [recipient that is not connected](01-overview.md#recipients-that-are-not-connected).
 
 **Notes**
 - The customer confirms the delivery directly with the PDP platform, in the same step as the order. A hacked shop therefore cannot obtain labels for people who ordered nothing **(A39)**.

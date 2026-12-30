@@ -1,0 +1,1131 @@
+openapi: 3.1.0
+info:
+  title: PDP Platform API
+  version: 1.0.0-draft.1
+  summary: For shops and, from Release 2, delivery companies.
+  description: |
+    Lets a platform sell, deliver, message and support customers without receiving their
+    personal data. Read together with `05-apis.md`.
+
+    Operations marked `x-release: 2` are outlines and are not part of the pilot.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://api.pdp.example/v1
+    description: Production (placeholder address)
+  - url: https://api.test.pdp.example/v1
+    description: Test, with made-up people only
+security:
+  - platformAuth: []
+tags:
+  - name: Checkout
+    description: Start a checkout and read its result.
+  - name: Deliveries
+    description: Book, track, cancel and return.
+  - name: Messages
+    description: Order messages and invoices.
+  - name: Support
+    description: Check that a caller is the customer.
+  - name: Records
+    description: Token status and the platform's own access records.
+  - name: Network
+    description: Transfer tokens, label tokens and lookups (Release 2).
+paths:
+  /checkout-sessions:
+    post:
+      operationId: createCheckoutSession
+      tags: [Checkout]
+      summary: Start a checkout
+      description: |
+        Call from the shop's server, then give `client_secret` to the checkout script.
+      x-release: 1
+      security:
+        - platformAuth: [checkout:write]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutSessionCreate'
+      responses:
+        '201':
+          description: Checkout session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSessionWithSecret'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /checkout-sessions/{session_id}:
+    get:
+      operationId: getCheckoutSession
+      tags: [Checkout]
+      summary: See a checkout and its result
+      x-release: 1
+      security:
+        - platformAuth: [checkout:write]
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: The checkout session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /sealed-orders:
+    post:
+      operationId: submitSealedOrder
+      tags: [Checkout]
+      summary: Send a locked package taken during an outage
+      description: |
+        The package can be used once, only by the shop and for the order it was made for.
+        The result arrives later as a `checkout.completed` or `checkout.expired` webhook.
+      x-release: 1
+      security:
+        - platformAuth: [checkout:write]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SealedOrderSubmit'
+      responses:
+        '202':
+          description: Accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /deliveries/{delivery_id}:
+    get:
+      operationId: getDelivery
+      tags: [Deliveries]
+      summary: See a delivery
+      x-release: 1
+      security:
+        - platformAuth: [deliveries:read]
+      parameters:
+        - $ref: '#/components/parameters/DeliveryId'
+      responses:
+        '200':
+          description: The delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /deliveries/{delivery_id}/book:
+    post:
+      operationId: bookDelivery
+      tags: [Deliveries]
+      summary: Book the courier
+      description: |
+        Works only when the customer has confirmed the delivery. Call after payment.
+      x-release: 1
+      security:
+        - platformAuth: [deliveries:write]
+      parameters:
+        - $ref: '#/components/parameters/DeliveryId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Booking started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /deliveries/{delivery_id}/cancel:
+    post:
+      operationId: cancelDelivery
+      tags: [Deliveries]
+      summary: Cancel a delivery
+      description: |
+        Possible until the courier collects the parcel.
+      x-release: 1
+      security:
+        - platformAuth: [deliveries:write]
+      parameters:
+        - $ref: '#/components/parameters/DeliveryId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /deliveries/{delivery_id}/returns:
+    post:
+      operationId: createReturn
+      tags: [Deliveries]
+      summary: Start a return
+      description: |
+        Creates a new delivery. The customer is asked to confirm it.
+      x-release: 1
+      security:
+        - platformAuth: [deliveries:write]
+      parameters:
+        - $ref: '#/components/parameters/DeliveryId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnCreate'
+      responses:
+        '201':
+          description: Return created and waiting for the customer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /deliveries/{delivery_id}/signal:
+    get:
+      operationId: getFraudSignal
+      tags: [Deliveries]
+      summary: Get a fraud signal
+      description: |
+        Uses only this shop's orders. Contains no personal data.
+      x-release: 1
+      security:
+        - platformAuth: [signals:read]
+      parameters:
+        - $ref: '#/components/parameters/DeliveryId'
+      responses:
+        '200':
+          description: The signal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FraudSignal'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /deliveries/{delivery_id}/label:
+    post:
+      operationId: createLabelToken
+      tags: [Network]
+      summary: Create a label token
+      description: |
+        The delivery must be confirmed by the customer. The token is shown once.
+      x-release: 2
+      security:
+        - platformAuth: [deliveries:write]
+      parameters:
+        - $ref: '#/components/parameters/DeliveryId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelCreate'
+      responses:
+        '201':
+          description: Label token created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelToken'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /messages:
+    post:
+      operationId: sendMessage
+      tags: [Messages]
+      summary: Send an approved message
+      x-release: 1
+      security:
+        - platformAuth: [messages:send]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageCreate'
+      responses:
+        '202':
+          description: Accepted for sending
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /messages/{message_id}:
+    get:
+      operationId: getMessage
+      tags: [Messages]
+      summary: See a message's status
+      x-release: 1
+      security:
+        - platformAuth: [messages:send]
+      parameters:
+        - $ref: '#/components/parameters/MessageId'
+      responses:
+        '200':
+          description: The message, without its content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /messages/{message_id}/replies:
+    post:
+      operationId: replyToCustomer
+      tags: [Messages]
+      summary: Answer a customer's reply
+      description: |
+        Possible only after the customer has replied, and within 14 days. Personal data, and requests for
+        codes or passwords, are refused.
+      x-release: 1
+      security:
+        - platformAuth: [messages:send]
+      parameters:
+        - $ref: '#/components/parameters/MessageId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplyCreate'
+      responses:
+        '202':
+          description: Accepted for sending
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /invoices:
+    post:
+      operationId: sendInvoice
+      tags: [Messages]
+      summary: Complete and send an invoice
+      description: |
+        The PDP platform adds the customer's name and address, and sends it. The shop keeps its own
+        copy with placeholders.
+      x-release: 1
+      security:
+        - platformAuth: [invoices:send]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceCreate'
+      responses:
+        '202':
+          description: Accepted for sending
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /verifications:
+    post:
+      operationId: createVerification
+      tags: [Support]
+      summary: Start a support check
+      description: |
+        Sends the customer a code, which they enter on the PDP website. Never ask the customer for it.
+      x-release: 1
+      security:
+        - platformAuth: [verifications:write]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationCreate'
+      responses:
+        '201':
+          description: Check started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Verification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /verifications/{verification_id}:
+    get:
+      operationId: getVerification
+      tags: [Support]
+      summary: See the result of a support check
+      x-release: 1
+      security:
+        - platformAuth: [verifications:write]
+      parameters:
+        - $ref: '#/components/parameters/VerificationId'
+      responses:
+        '200':
+          description: The check
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Verification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customers/{customer_token}:
+    get:
+      operationId: getCustomer
+      tags: [Records]
+      summary: See whether a customer token is active
+      x-release: 1
+      security:
+        - platformAuth: [checkout:write]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+      responses:
+        '200':
+          description: Token status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /access-records:
+    get:
+      operationId: listAccessRecords
+      tags: [Records]
+      summary: List this platform's own requests and refusals
+      x-release: 1
+      security:
+        - platformAuth: [checkout:write]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Since'
+      responses:
+        '200':
+          description: A page of records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessRecordPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /transfers:
+    post:
+      operationId: createTransfer
+      tags: [Network]
+      summary: Create a transfer token for a delivery company
+      x-release: 2
+      security:
+        - platformAuth: [deliveries:write]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferCreate'
+      responses:
+        '201':
+          description: Transfer token created. Shown once
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferToken'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /transfers/exchange:
+    post:
+      operationId: exchangeTransfer
+      tags: [Network]
+      summary: Exchange a transfer token
+      description: |
+        Only the named receiver can do this, and only once.
+      x-release: 2
+      security:
+        - platformAuth: [transfers:exchange]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferExchange'
+      responses:
+        '200':
+          description: The receiver's own customer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /lookups:
+    post:
+      operationId: lookup
+      tags: [Network]
+      summary: Look up permitted fields
+      description: |
+        Served by the Vault. The caller's access must be tied to its key (DPoP or mutual TLS).
+        The result must be used for the task and not stored.
+      x-release: 2
+      security:
+        - platformAuth: [lookups:address]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LookupRequest'
+      responses:
+        '200':
+          description: Permitted fields only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LookupResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+webhooks:
+  event:
+    post:
+      operationId: receiveEvent
+      tags: [Records]
+      summary: Event sent to the shop
+      description: |
+        Check `Pdp-Signature` before using the event. It is the HMAC-SHA-256 of
+        `id.timestamp.body`. Refuse events older than 5 minutes, and ignore repeated IDs.
+      security: []
+      parameters:
+        - name: Pdp-Signature
+          in: header
+          required: true
+          schema: { type: string }
+        - name: Pdp-Timestamp
+          in: header
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+      responses:
+        '204':
+          description: Received
+        '400':
+          description: Signature or time is not valid
+components:
+  securitySchemes:
+    platformAuth:
+      type: oauth2
+      description: Client credentials, with the client proved by a signed key (`private_key_jwt`).
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.pdp.example/oauth2/token
+          scopes:
+            checkout:write: Create and read checkouts
+            deliveries:read: Read deliveries
+            deliveries:write: Book, cancel and return
+            signals:read: Read fraud signals
+            messages:send: Send approved messages
+            invoices:send: Send invoices
+            verifications:write: Start support checks
+            transfers:exchange: Exchange transfer tokens (Release 2)
+            lookups:address: Look up delivery details (Release 2)
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: A unique value for this action. Repeats within 24 hours return the first result.
+      schema: { type: string, minLength: 16, maxLength: 64 }
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      schema: { type: string, pattern: '^cs_[A-Za-z0-9]{22,}$' }
+    DeliveryId:
+      name: delivery_id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/DeliveryId' }
+    MessageId:
+      name: message_id
+      in: path
+      required: true
+      schema: { type: string, pattern: '^msg_[A-Za-z0-9]{22,}$' }
+    VerificationId:
+      name: verification_id
+      in: path
+      required: true
+      schema: { type: string, pattern: '^ver_[A-Za-z0-9]{22,}$' }
+    CustomerToken:
+      name: customer_token
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/CustomerToken' }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    Since:
+      name: since
+      in: query
+      schema: { type: string, format: date-time }
+  responses:
+    BadRequest:
+      description: The request is not valid, or contains personal data
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Not signed in
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Not permitted, or suspended
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Not found, or not issued to this platform. The two are not distinguished
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Not possible in the current state
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: Too many requests
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    CustomerToken:
+      type: string
+      description: This platform's own reference to a customer. Useless to any other platform.
+      pattern: '^cus_[A-Za-z0-9]{22,}$'
+    DeliveryId:
+      type: string
+      pattern: '^dlv_[A-Za-z0-9]{22,}$'
+    OrderReference:
+      type: string
+      description: The shop's own order number. Must not contain personal data.
+      minLength: 1
+      maxLength: 64
+    Money:
+      type: object
+      additionalProperties: false
+      required: [amount, currency]
+      properties:
+        amount: { type: integer, minimum: 0, description: 'In the smallest unit, such as cents.' }
+        currency: { type: string, enum: [SGD, MYR] }
+    Parcel:
+      type: object
+      additionalProperties: false
+      required: [weight_g]
+      properties:
+        weight_g: { type: integer, minimum: 1 }
+        length_mm: { type: integer, minimum: 1 }
+        width_mm: { type: integer, minimum: 1 }
+        height_mm: { type: integer, minimum: 1 }
+    CheckoutSessionCreate:
+      type: object
+      additionalProperties: false
+      required: [order_reference, order_total, parcels, return_period_days]
+      properties:
+        order_reference: { $ref: '#/components/schemas/OrderReference' }
+        order_total: { $ref: '#/components/schemas/Money' }
+        parcels:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/Parcel' }
+        return_period_days: { type: integer, minimum: 0, maximum: 60 }
+        locale: { type: string, enum: [en, zh, ms, ta], default: en }
+    CheckoutSession:
+      type: object
+      required: [id, status, order_reference, expires_at]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [open, processing, completed, expired] }
+        order_reference: { $ref: '#/components/schemas/OrderReference' }
+        expires_at: { type: string, format: date-time }
+        customer_token: { $ref: '#/components/schemas/CustomerToken' }
+        delivery: { $ref: '#/components/schemas/Delivery' }
+    CheckoutSessionWithSecret:
+      allOf:
+        - $ref: '#/components/schemas/CheckoutSession'
+        - type: object
+          required: [client_secret]
+          properties:
+            client_secret: { type: string, description: 'For this customer''s browser only. Do not log.' }
+    SealedOrderSubmit:
+      type: object
+      additionalProperties: false
+      required: [order_reference, order_total, parcels, return_period_days, sealed_order]
+      properties:
+        order_reference: { $ref: '#/components/schemas/OrderReference' }
+        order_total: { $ref: '#/components/schemas/Money' }
+        parcels:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/Parcel' }
+        return_period_days: { type: integer, minimum: 0, maximum: 60 }
+        sealed_order: { type: string, maxLength: 16384, description: 'Locked package from the checkout script. The shop cannot read it.' }
+    Delivery:
+      type: object
+      required: [id, status, order_reference]
+      properties:
+        id: { $ref: '#/components/schemas/DeliveryId' }
+        status:
+          type: string
+          enum: [awaiting_customer, confirmed, booked, in_transit, attempt_failed, delivered, returned, cancelled, expired, closed]
+        direction: { type: string, enum: [to_customer, from_customer] }
+        order_reference: { $ref: '#/components/schemas/OrderReference' }
+        original_delivery_id: { $ref: '#/components/schemas/DeliveryId' }
+        price: { $ref: '#/components/schemas/Money' }
+        courier: { type: string }
+        tracking_number: { type: string }
+        collection_code: { type: string, description: 'Lets the courier find the booking and print the label.' }
+        return_period_ends_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    CancelRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, enum: [customer_request, payment_failed, out_of_stock, suspected_fraud, other] }
+    ReturnCreate:
+      type: object
+      additionalProperties: false
+      required: [method, parcels]
+      properties:
+        method: { type: string, enum: [collection, drop_off] }
+        parcels:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Parcel' }
+    FraudSignal:
+      type: object
+      required: [rating, reasons]
+      properties:
+        rating: { type: string, enum: [low, medium, high] }
+        reasons:
+          type: array
+          items: { type: string, enum: [repeat_address, repeat_contact, unmatched_address, unusual_speed, automated_traffic, high_value, contact_not_checked] }
+    MessageCreate:
+      type: object
+      additionalProperties: false
+      required: [customer_token, template_id]
+      properties:
+        customer_token: { $ref: '#/components/schemas/CustomerToken' }
+        template_id: { type: string, pattern: '^tpl_[A-Za-z0-9]{8,}$' }
+        delivery_id: { $ref: '#/components/schemas/DeliveryId' }
+        variables:
+          type: object
+          description: Values for the shop's own placeholders. Personal data is refused.
+          maxProperties: 20
+          additionalProperties: { type: string, maxLength: 200 }
+    Message:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [accepted, sent, failed, refused] }
+        reason: { type: string, enum: [opted_out, access_withdrawn, undeliverable, template_not_approved] }
+        updated_at: { type: string, format: date-time }
+    ReplyCreate:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
+    InvoiceCreate:
+      type: object
+      additionalProperties: false
+      required: [customer_token, invoice_number, issued_on, lines, total]
+      properties:
+        customer_token: { $ref: '#/components/schemas/CustomerToken' }
+        invoice_number: { type: string, maxLength: 40 }
+        issued_on: { type: string, format: date }
+        show_address: { type: boolean, default: false }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: object
+            additionalProperties: false
+            required: [description, quantity, total]
+            properties:
+              description: { type: string, maxLength: 200 }
+              quantity: { type: integer, minimum: 1 }
+              total: { $ref: '#/components/schemas/Money' }
+        tax: { $ref: '#/components/schemas/Money' }
+        total: { $ref: '#/components/schemas/Money' }
+    VerificationCreate:
+      type: object
+      additionalProperties: false
+      required: [customer_token, staff_reference]
+      properties:
+        customer_token: { $ref: '#/components/schemas/CustomerToken' }
+        staff_reference: { type: string, maxLength: 64, description: 'The shop''s own ID for the staff member. Not a name.' }
+    Verification:
+      type: object
+      required: [id, status, expires_at]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [pending, verified, not_verified] }
+        expires_at: { type: string, format: date-time }
+    Customer:
+      type: object
+      required: [customer_token, status]
+      properties:
+        customer_token: { $ref: '#/components/schemas/CustomerToken' }
+        status: { type: string, enum: [active, suspended, disabled] }
+    AccessRecord:
+      type: object
+      required: [id, at, action, decision]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        action: { type: string }
+        customer_token: { $ref: '#/components/schemas/CustomerToken' }
+        actor: { type: string }
+        fields: { type: array, items: { type: string }, description: 'Names of fields, never values.' }
+        decision: { type: string, enum: [allowed, refused] }
+        reason: { type: string }
+    AccessRecordPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AccessRecord' } }
+        next_cursor: { type: string }
+    TransferCreate:
+      type: object
+      additionalProperties: false
+      required: [customer_token, receiver_id, purpose]
+      properties:
+        customer_token: { $ref: '#/components/schemas/CustomerToken' }
+        receiver_id: { type: string }
+        purpose: { type: string, enum: [delivery_quote, delivery] }
+    TransferToken:
+      type: object
+      required: [transfer_token, expires_at]
+      properties:
+        transfer_token: { type: string }
+        expires_at: { type: string, format: date-time }
+    TransferExchange:
+      type: object
+      additionalProperties: false
+      required: [transfer_token]
+      properties:
+        transfer_token: { type: string }
+    TransferResult:
+      type: object
+      required: [customer_token, purpose]
+      properties:
+        customer_token: { $ref: '#/components/schemas/CustomerToken' }
+        purpose: { type: string, enum: [delivery_quote, delivery] }
+    LabelCreate:
+      type: object
+      additionalProperties: false
+      required: [courier_id]
+      properties:
+        courier_id: { type: string }
+    LabelToken:
+      type: object
+      required: [label_token, expires_at]
+      properties:
+        label_token: { type: string, description: 'Printed as a QR code.' }
+        expires_at: { type: string, format: date-time }
+    LookupRequest:
+      type: object
+      additionalProperties: false
+      required: [label_token, fields, actor]
+      properties:
+        label_token: { type: string }
+        fields:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { type: string, enum: [name, address] }
+        actor:
+          type: object
+          additionalProperties: false
+          required: [staff_reference]
+          properties:
+            staff_reference: { type: string }
+            route_reference: { type: string }
+    LookupResult:
+      type: object
+      properties:
+        name: { type: string }
+        address:
+          type: object
+          properties:
+            line1: { type: string }
+            line2: { type: string }
+            postal_code: { type: string }
+            country: { type: string, enum: [SG, MY] }
+    Event:
+      type: object
+      required: [id, type, created_at, data]
+      properties:
+        id: { type: string }
+        type:
+          type: string
+          enum:
+            - checkout.completed
+            - checkout.expired
+            - delivery.updated
+            - delivery.address_corrected
+            - message.updated
+            - message.reply_received
+            - verification.completed
+            - customer.token_disabled
+            - customer.token_replaced
+            - platform.notice
+        created_at: { type: string, format: date-time }
+        data: { type: object, description: 'The changed object, as returned by the API.' }
+    Problem:
+      type: object
+      required: [type, title, status, code, request_id]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          examples: [personal_data_not_allowed, delivery_not_confirmed, platform_suspended, not_found]
+        detail: { type: string }
+        request_id: { type: string }
