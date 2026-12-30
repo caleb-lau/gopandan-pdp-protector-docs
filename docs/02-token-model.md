@@ -46,6 +46,10 @@ Holding a token is not enough to see data. The PDP platform allows a lookup only
 
 Otherwise the lookup is refused and the refusal is recorded **(A1)**.
 
+## Facts instead of data
+
+Sometimes a platform needs an answer, not the data behind it. It can ask for a permitted fact, such as "over 18", to decide which services it may offer. The answer is yes or no where possible, so a date of birth is never revealed. Which facts a platform may ask for is agreed when it joins, and each request is recorded like a lookup.
+
 ## Revealing data on a customer's device
 
 Only the customer sees their data on a portal, and only on their own device. Platforms with lookup rights, such as a delivery company, look data up for a task under the rules above, not through a portal **(A22)**.
@@ -56,7 +60,16 @@ The portal's backend handles only the token. The personal data goes straight fro
 
 This protects against a stolen token and a compromised backend database. To protect against malicious code in the portal's own page, the data should, where possible, be displayed in an area that the page's code cannot read.
 
-**No secure enclave:** the portal shows a QR code. The customer scans it with the PDP app on a phone that has a secure enclave, and sees the data there. The app names the platform and asks the customer to confirm, because a fraudster could send someone a genuine QR code **(A23)**.
+**No secure enclave:** the portal shows a QR code. The customer scans it with the PDP app on a phone that has a secure enclave, and sees the data there. The app names the platform and asks the customer to confirm, because a fraudster could send someone a genuine QR code **(A23)**. Customers without such a phone can use another device with a secure enclave, such as a recent laptop or tablet.
+
+### Adding a device
+
+| Situation | How the new device is authorised |
+| --- | --- |
+| Customer has an enrolled device | Approve a message on that device, or use an OTP or other two-factor authentication (2FA) |
+| First device, or no enrolled device available | 2FA, OTP or biometrics |
+
+For customers verified to level 2 or above, an OTP alone should not be enough when no enrolled device is available. Someone who takes over a phone number would receive the OTP and gain the whole account. Biometrics should be required as well **(A32)**. Existing devices and contact details are notified whenever one is added.
 
 ## Who holds what
 

@@ -1,6 +1,6 @@
 # 3. Use cases
 
-UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-17 again apply to any sector.
+UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10 to UC-13 cover needs specific to banking, healthcare and membership. UC-14 to UC-18 again apply to any sector.
 
 "Customer" means the individual concerned: a bank customer, patient, member or shopper.
 
@@ -23,6 +23,7 @@ UC-1 to UC-9 apply to any sector, though each is told through one example. UC-10
 | [UC-15](#uc-15-send-a-broadcast-to-a-customer-segment) | Send a broadcast to a customer segment | Review feedback |
 | [UC-16](#uc-16-close-and-reopen-an-account) | Close and reopen an account | Review feedback |
 | [UC-17](#uc-17-act-for-someone-else) | Act for someone else | Review feedback |
+| [UC-18](#uc-18-onboard-a-platform) | Onboard a platform | Review feedback |
 
 *Brief* means the scenario was in the project description. *Derived* means it was added because the concept seems to need it; confirm whether each belongs in scope. *Review feedback* means it came from answers to the open questions.
 
@@ -84,17 +85,18 @@ sequenceDiagram
 
 **Notes**
 - The delivery platform uses only the delivery area to work out the charge, and looks up the full address once the order is confirmed **(A24)**.
+- If the shop asks several delivery companies for a price, those not chosen lose access, and their tokens are disabled **(A34)**.
 - The label shows no name or address. Anyone else who scans it learns nothing.
 - Sorting and route planning look up the address when needed and discard it.
+- The tokens for a delivery point to the address confirmed at checkout. Changing the address in the PDP account does not redirect the parcel **(A31)**.
 
 **Exceptions**
 - *Another platform presents the transfer token or label token:* it is refused.
 - *The delivery platform looks up the address after completion:* refused, once access has ended **(A7)**.
 - *The QR code is damaged:* a printed parcel number lets the delivery platform find the job and its token.
 - *The parcel crosses a border:* customs may require a name and address on paper (see [recipients that are not connected](01-overview.md#recipients-that-are-not-connected)).
-- *The PDP platform is unavailable:* the address cannot be looked up (see [Q11](04-open-questions.md#operations-and-governance)).
-
-**To resolve:** Whether an address change applies to a delivery already under way. See [Q5](04-open-questions.md#delivery).
+- *The PDP platform or the courier's connection is unavailable:* the courier uses the day's addresses, loaded in advance and deleted at the end of the day **(A30)**.
+- *The customer wants a different address after ordering:* the charge may change, so the order is not redirected. The customer updates the address, cancels the order if the shop still allows it, and orders again.
 
 ---
 
@@ -273,9 +275,9 @@ sequenceDiagram
 **Main flow**
 1. The customer verifies themselves with the PDP platform and changes their address.
 2. Existing tokens stay valid, so connected platforms change nothing.
-3. The next lookup returns the new address.
+3. The next lookup returns the new address, except for deliveries already ordered.
 
-**Exception:** *A delivery is already under way:* it must be decided whether it follows the old or new address (see [Q5](04-open-questions.md#delivery)).
+**Exception:** *An order has already been placed:* it keeps the address confirmed at checkout, because a new address can change the cost. The customer can cancel and order again, as in UC-1.
 
 ---
 
@@ -326,7 +328,7 @@ sequenceDiagram
 **Main flow**
 1. The customer applies for an account and is passed to the PDP platform to provide their details and identity documents (UC-5).
 2. The PDP platform gives the bank a local token.
-3. The bank asks when the customer last met levels 2 and 3, plus level 4 if the service needs it.
+3. The bank asks when the customer last met level 2, plus level 3 if the service needs it.
 4. If a level is missing or too old for the bank's rules, the customer completes it with the PDP platform (UC-14). The bank receives only the results **(A12)**. Other duties, such as sanctions screening, are not covered by the levels and need a separate arrangement.
 5. If a result needs human judgement, an authorised bank employee looks up the specific details and records a decision.
 6. The bank opens the account against its local token.
@@ -336,7 +338,7 @@ sequenceDiagram
 **Exceptions**
 - *A regulator or court demands the customer's identity:* the bank must be able to produce it, so lookup rights must last as long as the legal duty.
 - *The law requires a copy of the identity document to be kept:* the bank looks it up in the vault with its token, or holds an encrypted copy whose key stays with the PDP platform (see [Overview](01-overview.md#documents-a-platform-must-keep-by-law)).
-- *A payment must carry the customer's name to another bank:* this conflicts with P2 when the other bank is not connected (see [Q13](04-open-questions.md#operations-and-governance)).
+- *A payment must carry the customer's name to another bank:* if the other bank is not connected, the bank looks the name up and passes it on under the rules for [recipients that are not connected](01-overview.md#recipients-that-are-not-connected).
 
 ---
 
@@ -369,16 +371,18 @@ sequenceDiagram
 
 **Goal:** Staff are certain they are treating the right person.
 
+**Before:** For patients who are admitted or have a planned visit, the hospital has retrieved the identity details it needs in advance.
+
 **Main flow**
 1. The patient arrives and verifies themselves through the PDP platform.
 2. The hospital matches the result to its local token and opens the medical record.
 3. Before treatment, a nurse looks up the patient's name and date of birth and confirms them with the patient.
-4. The details are shown, not stored, and the lookup is recorded.
+4. The details are shown and the lookup is recorded. Any temporary local copy is deleted after discharge.
 
 **Exceptions**
 - *The patient is unconscious or cannot verify themselves:* authorised staff use emergency access. It works immediately, and every use is recorded and reviewed afterwards **(A13)**.
 - *The patient is a child or is represented by someone else:* a parent, guardian or carer verifies on their behalf (see [Q16](04-open-questions.md#sectors-and-regulation)).
-- *The PDP platform is unavailable:* treatment cannot wait (see [Q11](04-open-questions.md#operations-and-governance)).
+- *The PDP platform or the hospital's connection is unavailable:* for patients already admitted or expected, staff use the temporary local copy retrieved beforehand **(A30)**. For anyone else, such as an unexpected emergency, the hospital treats them under a temporary identity and matches it later.
 
 **To resolve:** Wristbands and sample labels usually show a name and date of birth for safety, the same problem as delivery labels in [Q5](04-open-questions.md#delivery).
 
@@ -441,20 +445,20 @@ sequenceDiagram
 
 **Goal:** A platform reaches a chosen group of its customers with marketing or tailored advertising, without learning who is in the group.
 
-**Example:** A shop promotes a new store to its customers who live nearby.
+**Example:** A shop promotes a new running shoe to its customers aged 18 to 30 who said they like sport.
 
 **Main flow**
 1. The shop describes the group it wants to reach and supplies the message, using placeholders for personal details.
-2. The PDP platform finds matching customers among those who already have a token with the shop **(A14)**.
+2. The PDP platform automatically finds matching customers, using facts such as age and preferences, among those who already have a token with the shop **(A14)**.
 3. Customers who have not agreed to marketing are removed **(A15)**.
 4. The PDP platform sends the message to the rest.
-5. The shop receives totals only, such as the number sent.
+5. The shop and the PDP operators see totals only, such as the number sent.
 
 **After:** Customers have the message. The shop does not know which customers matched.
 
 **Exceptions**
 - *The group is very small:* the request is refused, since a small total could reveal something about an individual **(A16)**.
-- *The group is based on sensitive facts, such as health:* see [Q4](04-open-questions.md#data-and-scope).
+- *The group is based on anything other than age and marketing preferences, such as health or identity documents:* the request is refused.
 
 **To resolve:** A customer who clicks a link or replies may reveal to the shop that they were in the group.
 
@@ -510,3 +514,30 @@ Based on the [research notes](05-research-notes.md#how-do-people-prove-they-can-
 - *The adult can no longer make decisions:* the representative provides a power of attorney or court order, which a person checks.
 - *There is a dispute, or a risk of harm:* the link is suspended while it is reviewed.
 - *The carer's role ends:* the link is removed. Both accounts continue.
+
+---
+
+## UC-18: Onboard a platform
+
+**Goal:** A business joins the PDP platform with checks that match the data it needs.
+
+**Example:** A shop joins to send order updates. Later, it wants to start its own delivery service and look up addresses.
+
+**Main flow**
+1. The shop applies, gives minimal business information and states what it wants to do.
+2. The PDP platform confirms that the business is real and places it in the Basic tier.
+3. The shop signs the compliance declaration.
+4. The shop can now create customer accounts, hold tokens and send approved messages. It cannot look up data.
+
+**Moving to a higher tier**
+1. The shop asks to look up addresses and explains why.
+2. The PDP platform carries out the checks for the Standard tier.
+3. If approved, the shop can look up addresses and nothing more.
+
+**After:** The shop has only the access it justified.
+
+**Exceptions**
+- *A bank applies:* it needs identity documents, so it goes through a full review and an independent audit.
+- *The business cannot be confirmed:* the application is refused.
+- *An audit fails or is overdue:* lookup rights are suspended until it is resolved (see [Q13](04-open-questions.md#operations-and-governance)).
+- *A platform misuses its access:* it is suspended.

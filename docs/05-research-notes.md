@@ -33,8 +33,8 @@ What this shows:
 | --- | --- | --- |
 | 1 | E-commerce and delivery | Many people affected per incident, data shared with suppliers, usually only level 1 needed |
 | 2 | Membership and loyalty | Similar data and rules to e-commerce, so little extra work |
-| 3 | Banking | Most incidents, but needs levels 2 to 4 and legal clearance |
-| 4 | Healthcare | Second most incidents, but has the strictest safety needs |
+| 3 | Banking | Most incidents, but needs levels 2 and 3, and legal clearance |
+| 4 (set aside for now) | Healthcare | Second most incidents, but has the strictest safety needs |
 
 Ranked by number of incidents alone, banking and healthcare would come first. They are placed later because they are harder to serve, not because they need it less.
 
